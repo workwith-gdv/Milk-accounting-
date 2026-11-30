@@ -1,0 +1,4921 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <title>દૂધ હિસાબ - દૂધ વિતરણ અને રોકડ બિલિંગ એપ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       CSS VARIABLES & THEME TOKENS (LIGHT & DARK MODE)
+       ========================================================= */
+    :root {
+      --bg: #f1f5f9;
+      --app-bg: #f8fafc;
+      --card: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #10b981;
+      --primary-soft: #ecfdf5;
+      --primary-border: #a7f3d0;
+
+      --cow-color: #d97706;
+      --cow-bg: #fffbeb;
+      --cow-border: #fde68a;
+      --cow-text: #92400e;
+
+      --buf-color: #2563eb;
+      --buf-bg: #eff6ff;
+      --buf-border: #bfdbfe;
+      --buf-text: #1e40af;
+
+      --red-color: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --red-text: #991b1b;
+
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #92400e;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #020617;
+      --app-bg: #0f172a;
+      --card: #1e293b;
+      --surface-subtle: #0f172a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+
+      --primary: #10b981;
+      --primary-dark: #34d399;
+      --primary-light: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --primary-border: rgba(16, 185, 129, 0.35);
+
+      --cow-color: #f59e0b;
+      --cow-bg: rgba(245, 158, 11, 0.14);
+      --cow-border: rgba(245, 158, 11, 0.35);
+      --cow-text: #fbbf24;
+
+      --buf-color: #60a5fa;
+      --buf-bg: rgba(59, 130, 246, 0.15);
+      --buf-border: rgba(59, 130, 246, 0.35);
+      --buf-text: #93c5fd;
+
+      --red-color: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --red-border: rgba(239, 68, 68, 0.35);
+      --red-text: #fca5a5;
+
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --amber-text: #fcd34d;
+
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Gujarati', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       MOBILE-FIRST APP SHELL
+       ========================================================= */
+    .app-shell {
+      max-width: 520px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--app-bg);
+      box-shadow: var(--shadow-md);
+      position: relative;
+      padding-bottom: 88px;
+    }
+
+    /* =========================================================
+       STICKY HEADER
+       ========================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 10px rgba(4, 120, 87, 0.25);
+    }
+
+    .header-brand {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .header-subtitle {
+      font-size: 0.72rem;
+      opacity: 0.92;
+      font-weight: 500;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sync-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      white-space: nowrap;
+    }
+
+    .sync-pill.syncing {
+      background: rgba(251, 191, 36, 0.28);
+      border-color: rgba(251, 191, 36, 0.6);
+    }
+
+    .sync-pill.offline {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(248, 113, 113, 0.6);
+    }
+
+    .header-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .header-icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* =========================================================
+       MAIN CONTENT & TAB VIEWS
+       ========================================================= */
+    .main-content {
+      padding: 12px 12px 16px;
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       COMMON CARDS, BUTTONS, INPUTS & BADGES
+       ========================================================= */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card.card-paused {
+      border-color: var(--amber-border);
+      background: var(--card);
+    }
+
+    .card.gps-nearest-card {
+      border: 2px solid var(--primary);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.18);
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 0.77rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--primary-border);
+    }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .btn-indigo {
+      background: var(--buf-bg);
+      color: var(--buf-text);
+      border-color: var(--buf-border);
+    }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .btn-danger-solid {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #b91c1c;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-cow {
+      background: var(--cow-bg);
+      color: var(--cow-text);
+      border: 1px solid var(--cow-border);
+    }
+
+    .badge-buffalo {
+      background: var(--buf-bg);
+      color: var(--buf-text);
+      border: 1px solid var(--buf-border);
+    }
+
+    .badge-both {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .badge-paused {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-sent {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 11px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--primary);
+      background: var(--card);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    /* =========================================================
+       DATE / MONTH NAVIGATOR & SEGMENTED TOGGLES
+       ========================================================= */
+    .nav-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-arrow-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-center-input {
+      flex: 1;
+      text-align: center;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      outline: none;
+      min-width: 0;
+    }
+
+    .segmented-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 5px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn {
+      min-height: 38px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28);
+    }
+
+    /* =========================================================
+       LIVE PROGRESS STRIP & MILK CAN TRACKER
+       ========================================================= */
+    .progress-strip {
+      background: linear-gradient(135deg, var(--primary-soft) 0%, var(--card) 100%);
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .can-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .can-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .can-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .can-grid.collapsed {
+      display: none;
+    }
+
+    .can-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+    }
+
+    .can-box-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .can-input {
+      width: 100%;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .can-rem {
+      margin-top: 4px;
+      font-size: 0.73rem;
+      font-weight: 800;
+    }
+
+    .can-rem.ok { color: var(--primary-dark); }
+    .can-rem.low { color: var(--red-text); }
+
+    /* =========================================================
+       ABSENCE ALERT BANNER, SOCIETY PILLS & GPS BUTTON
+       ========================================================= */
+    .absence-banner {
+      background: var(--red-bg);
+      border: 1.5px solid var(--red-border);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .absence-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--red-text);
+      cursor: pointer;
+    }
+
+    .absence-list {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--red-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .absence-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .filter-pills-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .filter-pills-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .gps-toolbar-row {
+      margin-bottom: 10px;
+    }
+
+    .tool-chip-btn {
+      width: 100%;
+      min-height: 40px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tool-chip-btn.gps-active {
+      background: #047857;
+      border-color: #047857;
+      color: #ffffff;
+    }
+
+    .gps-inline-dist {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 7px 10px 7px 32px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* =========================================================
+       CUSTOMER DELIVERY CARDS
+       ========================================================= */
+    .cust-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cust-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .route-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .cust-name {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .cust-meta {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .cust-right-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .call-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .pause-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--amber-text);
+    }
+
+    .qty-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .qty-controls-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 8px;
+    }
+
+    .qty-box-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-val {
+      min-width: 38px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .delivery-status-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .status-btn {
+      min-height: 38px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .status-btn.delivered-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .status-btn.absent-active {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       CUSTOMERS TAB & REORDER CONTROLS
+       ========================================================= */
+    .cust-manage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+
+    .order-btns {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .order-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    /* =========================================================
+       CALENDAR TAB
+       ========================================================= */
+    .cal-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mini-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .mini-stat-val {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .mini-stat-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .cal-day.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-day.delivered {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary-dark);
+    }
+
+    .cal-day.absent {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .cal-day.paused {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .cal-day-liters {
+      font-size: 0.62rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    /* =========================================================
+       BILLS & CASH LEDGER TAB
+       ========================================================= */
+    .bill-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .today-cash-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .bill-breakdown {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      margin-bottom: 8px;
+    }
+
+    .bill-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      font-weight: 600;
+    }
+
+    .bill-line.total {
+      border-top: 1px dashed var(--border);
+      margin-top: 4px;
+      padding-top: 5px;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    .bill-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* =========================================================
+       REPORTS TAB
+       ========================================================= */
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .report-table th, .report-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .report-table th {
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+    }
+
+    .report-table td.num, .report-table th.num {
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .prop-bar-wrap {
+      margin: 8px 0;
+    }
+
+    .prop-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .prop-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--buf-color);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .prop-bar-cow {
+      height: 100%;
+      background: var(--cow-color);
+    }
+
+    .mom-delta {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .mom-delta.up { background: var(--primary-soft); color: var(--primary-dark); }
+    .mom-delta.down { background: var(--red-bg); color: var(--red-text); }
+    .mom-delta.flat { background: var(--surface-subtle); color: var(--text-muted); }
+
+    /* =========================================================
+       FIXED 5-TAB BOTTOM NAVIGATION BAR
+       ========================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 45;
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-tab-icon {
+      font-size: 1.15rem;
+      line-height: 1.1;
+    }
+
+    .nav-tab-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       MODALS, VENDOR AUTH OVERLAY, PIN LOCK & TOAST
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(2px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 540px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.16s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    /* Full-Screen Vendor Login / Registration Overlay */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: linear-gradient(160deg, #065f46 0%, #047857 45%, #0f172a 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .auth-overlay.open {
+      display: flex;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .auth-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 10px;
+    }
+
+    .auth-error {
+      display: none;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red-text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .auth-error.show {
+      display: block;
+    }
+
+    /* Full-Screen 4-Digit Safety PIN Lock Overlay */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--app-bg);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .pin-overlay.open {
+      display: flex;
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin: 18px 0 10px;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: transparent;
+      transition: background 0.12s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--primary);
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 72px);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .pin-key {
+      height: 58px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pin-key:active {
+      background: var(--primary-soft);
+    }
+
+    /* Toast Notification */
+    .toast-msg {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-msg.error {
+      background: #b91c1c;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    .receipt-preview-wrap {
+      text-align: center;
+      background: #e2e8f0;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+
+    .receipt-preview-wrap img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- =========================================================
+       STICKY HEADER
+       ========================================================= -->
+  <header class="app-header">
+    <div class="header-brand">
+      <h1 class="header-title" id="headerDairyName">દૂધ હિસાબ</h1>
+      <div class="header-subtitle" id="headerVendorSubtitle">ફક્ત દૂધ • રોકડ હિસાબ</div>
+    </div>
+    <div class="header-actions">
+      <span class="sync-pill offline" id="syncStatusPill" title="Cloud સિંક સ્થિતિ">📴 ઓફલાઈન (બાકી)</span>
+      <button type="button" class="header-icon-btn" id="btnLockApp" style="display:none;" aria-label="એપ લોક કરો" title="એપ લોક કરો">🔒</button>
+      <button type="button" class="header-icon-btn" id="btnToggleTheme" aria-label="ડાર્ક મોડ" title="ડાર્ક / લાઈટ મોડ">🌙</button>
+      <button type="button" class="header-icon-btn" id="btnOpenSettings" aria-label="સેટિંગ્સ" title="સેટિંગ્સ">⚙️</button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN CONTENT AREA
+       ========================================================= -->
+  <main class="main-content">
+
+    <!-- ==================== TAB 1: DAILY DELIVERY ==================== -->
+    <section class="tab-view active" id="viewDaily">
+      <div class="nav-bar-row">
+        <button type="button" class="nav-arrow-btn" id="btnDailyPrevDate" aria-label="આગળનો દિવસ">&lt;</button>
+        <input type="date" id="dailyDateInput" class="nav-center-input" />
+        <button type="button" class="btn btn-soft btn-sm" id="btnDailyToday">આજ</button>
+        <button type="button" class="nav-arrow-btn" id="btnDailyNextDate" aria-label="પછીનો દિવસ">&gt;</button>
+      </div>
+
+      <div class="segmented-toggle">
+        <button type="button" class="seg-btn active" id="btnShiftMorning">☀️ સવાર</button>
+        <button type="button" class="seg-btn" id="btnShiftEvening">🌙 સાંજ</button>
+      </div>
+
+      <!-- Live Progress Strip -->
+      <div class="progress-strip">
+        <div class="progress-top">
+          <span id="progHouseText">🏠 0 / 0 ઘર પૂરા</span>
+          <span id="progPercentText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progBarFill" style="width:0%;"></div>
+        </div>
+        <div class="progress-sub">
+          <span id="progCowText">🐄 ગાય: 0 લિ.</span>
+          <span id="progBufText">🐃 ભેંસ: 0 લિ.</span>
+          <span id="progTotalText">કુલ: 0 લિ.</span>
+        </div>
+      </div>
+
+      <!-- Collapsible Milk Can / Stock Tracker -->
+      <div class="can-card">
+        <div class="can-header" id="btnToggleCanCard">
+          <span id="canCardTitle">🥛 દૂધનો કેન / સ્ટોક (સવાર)</span>
+          <span style="font-size:0.72rem; color:var(--primary-dark); font-weight:800;" id="canToggleArrow">સાથે લીધેલ લિટર ▲</span>
+        </div>
+        <div class="can-grid" id="canCardGrid">
+          <div class="can-box">
+            <div class="can-box-label" style="color:var(--cow-text);">🐄 ગાય કેન (લિ.)</div>
+            <input type="number" id="inputCanCow" class="can-input" min="0" step="0.5" placeholder="0" />
+            <div class="can-rem ok" id="remCanCow">બાકી: 0 લિ.</div>
+          </div>
+          <div class="can-box">
+            <div class="can-box-label" style="color:var(--buf-text);">🐃 ભેંસ કેન (લિ.)</div>
+            <input type="number" id="inputCanBuffalo" class="can-input" min="0" step="0.5" placeholder="0" />
+            <div class="can-rem ok" id="remCanBuffalo">બાકી: 0 લિ.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Day Consecutive Absence Alert Banner -->
+      <div id="absenceAlertContainer"></div>
+
+      <!-- Society Filter Pills -->
+      <div class="filter-pills-row" id="dailySocietyPills"></div>
+
+      <!-- GPS Nearby House Toggle -->
+      <div class="gps-toolbar-row">
+        <button type="button" class="tool-chip-btn" id="btnToggleGpsNearby">📍 નજીકનું ઘર શોધો (GPS)</button>
+      </div>
+
+      <!-- Search & Bulk Deliver -->
+      <div class="action-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="dailySearchInput" class="search-input" placeholder="નામ કે સોસાયટી શોધો..." />
+        </div>
+        <button type="button" class="btn btn-primary" id="btnMarkAllDelivered">બધા બાકીને આપ્યું ✓</button>
+      </div>
+
+      <div id="dailyCustomerList"></div>
+    </section>
+
+    <!-- ==================== TAB 2: CUSTOMERS ==================== -->
+    <section class="tab-view" id="viewCustomers">
+      <div class="action-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="custSearchInput" class="search-input" placeholder="ગ્રાહકનું નામ કે મોબાઈલ શોધો..." />
+        </div>
+        <button type="button" class="btn btn-primary" id="btnOpenAddCustomer">+ નવો ગ્રાહક</button>
+      </div>
+
+      <div class="filter-pills-row" id="custSocietyPills"></div>
+      <div id="manageCustomerList"></div>
+    </section>
+
+    <!-- ==================== TAB 3: CALENDAR ==================== -->
+    <section class="tab-view" id="viewCalendar">
+      <div class="card">
+        <div class="form-group" style="margin-bottom:8px;">
+          <label class="form-label">ગ્રાહક પસંદ કરો</label>
+          <select id="calCustomerSelect" class="form-select"></select>
+        </div>
+        <div class="nav-bar-row" style="margin-bottom:0; box-shadow:none;">
+          <button type="button" class="nav-arrow-btn" id="btnCalPrevMonth">&lt;</button>
+          <div class="nav-center-input" id="calMonthLabel">2026-11</div>
+          <button type="button" class="nav-arrow-btn" id="btnCalNextMonth">&gt;</button>
+        </div>
+      </div>
+
+      <div class="cal-summary-grid" id="calSummaryGrid"></div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">
+          <span>🟢 આપ્યું</span>
+          <span>🔴 નથી લીધું</span>
+          <span>🟡 રજા</span>
+          <span>તારીખ પર ક્લિક કરી સુધારો</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BILLS & CASH LEDGER ==================== -->
+    <section class="tab-view" id="viewBills">
+      <div class="nav-bar-row">
+        <button type="button" class="nav-arrow-btn" id="btnBillPrevMonth">&lt;</button>
+        <div class="nav-center-input" id="billMonthLabel">2026-11</div>
+        <button type="button" class="nav-arrow-btn" id="btnBillNextMonth">&gt;</button>
+      </div>
+
+      <div class="bill-summary-grid" id="billSummaryGrid"></div>
+
+      <div class="today-cash-banner">
+        <span>💵 આજની રોકડ આવક (Today's Cash)</span>
+        <span id="todayCashCollectedVal" style="font-size:0.98rem;">₹0</span>
+      </div>
+
+      <div class="filter-pills-row" id="billFilterPills">
+        <button type="button" class="pill-btn active" data-bill-filter="ALL">બધા (All)</button>
+        <button type="button" class="pill-btn" data-bill-filter="DUE">🔴 બાકી પૈસા વાળા</button>
+        <button type="button" class="pill-btn" data-bill-filter="UNSENT">📩 બિલ મોકલવાનું બાકી</button>
+        <button type="button" class="pill-btn" data-bill-filter="PAID">🟢 પૂરું જમા</button>
+      </div>
+
+      <div id="billCustomerList"></div>
+    </section>
+
+    <!-- ==================== TAB 5: REPORTS ==================== -->
+    <section class="tab-view" id="viewReports">
+      <div class="segmented-toggle">
+        <button type="button" class="seg-btn active" id="btnRepSubDaily">📅 આજનો રિપોર્ટ</button>
+        <button type="button" class="seg-btn" id="btnRepSubMonthly">📊 મહિનાનો રિપોર્ટ</button>
+      </div>
+
+      <!-- Daily Report Subview -->
+      <div id="repDailySection">
+        <div class="nav-bar-row">
+          <button type="button" class="nav-arrow-btn" id="btnRepPrevDay">&lt;</button>
+          <input type="date" id="repDateInput" class="nav-center-input" />
+          <button type="button" class="btn btn-soft btn-sm" id="btnRepToday">આજ</button>
+          <button type="button" class="nav-arrow-btn" id="btnRepNextDay">&gt;</button>
+        </div>
+        <div id="repDailyContent"></div>
+      </div>
+
+      <!-- Monthly Report Subview -->
+      <div id="repMonthlySection" style="display:none;">
+        <div class="nav-bar-row">
+          <button type="button" class="nav-arrow-btn" id="btnRepPrevMonth">&lt;</button>
+          <div class="nav-center-input" id="repMonthLabel">2026-11</div>
+          <button type="button" class="nav-arrow-btn" id="btnRepNextMonth">&gt;</button>
+        </div>
+        <div id="repMonthlyContent"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       FIXED 5-TAB BOTTOM NAVIGATION BAR
+       ========================================================= -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-tab active" data-tab="daily">
+      <span class="nav-tab-icon">📋</span>
+      <span class="nav-tab-label">રોજની એન્ટ્રી</span>
+    </button>
+    <button type="button" class="nav-tab" data-tab="customers">
+      <span class="nav-tab-icon">👥</span>
+      <span class="nav-tab-label">ગ્રાહકો</span>
+    </button>
+    <button type="button" class="nav-tab" data-tab="calendar">
+      <span class="nav-tab-icon">📅</span>
+      <span class="nav-tab-label">કેલેન્ડર</span>
+    </button>
+    <button type="button" class="nav-tab" data-tab="bills">
+      <span class="nav-tab-icon">🧾</span>
+      <span class="nav-tab-label">બિલ</span>
+    </button>
+    <button type="button" class="nav-tab" data-tab="reports">
+      <span class="nav-tab-icon">📊</span>
+      <span class="nav-tab-label">રિપોર્ટ</span>
+    </button>
+  </nav>
+</div>
+
+<!-- =========================================================
+     MODAL 1: ADD / EDIT CUSTOMER
+     ========================================================= -->
+<div class="modal-backdrop" id="modalCustomer">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modalCustomerTitle">નવો ગ્રાહક ઉમેરો</h3>
+      <button type="button" class="close-btn" data-close="modalCustomer">&times;</button>
+    </div>
+    <form id="formCustomer">
+      <input type="hidden" id="custEditId" />
+      <div class="form-group">
+        <label class="form-label">ગ્રાહકનું નામ *</label>
+        <input type="text" id="custName" class="form-input" placeholder="દા.ત. રમેશભાઈ પટેલ" required />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">મોબાઈલ નંબર (10 અંક)</label>
+          <input type="tel" id="custPhone" class="form-input" placeholder="9876543210" maxlength="15" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">સોસાયટી / વિસ્તાર</label>
+          <input type="text" id="custAddress" class="form-input" placeholder="દા.ત. ગોકુલધામ" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">દૂધનો પ્રકાર</label>
+        <select id="custMilkType" class="form-select">
+          <option value="cow">🐄 ફક્ત ગાય (Cow)</option>
+          <option value="buffalo">🐃 ફક્ત ભેંસ (Buffalo)</option>
+          <option value="both">🐄+🐃 ગાય અને ભેંસ બંને</option>
+        </select>
+      </div>
+
+      <div id="cowQtyInputsWrap">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" style="color:var(--cow-text);">☀️ સવાર ગાય (લિટર)</label>
+            <input type="number" id="custMorningCow" class="form-input" min="0" step="0.25" value="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="color:var(--cow-text);">🌙 સાંજ ગાય (લિટર)</label>
+            <input type="number" id="custEveningCow" class="form-input" min="0" step="0.25" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div id="bufQtyInputsWrap">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" style="color:var(--buf-text);">☀️ સવાર ભેંસ (લિટર)</label>
+            <input type="number" id="custMorningBuf" class="form-input" min="0" step="0.25" value="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="color:var(--buf-text);">🌙 સાંજ ભેંસ (લિટર)</label>
+            <input type="number" id="custEveningBuf" class="form-input" min="0" step="0.25" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">અલગ ગાય ભાવ ₹/લિ. (વૈકલ્પિક)</label>
+          <input type="number" id="custCustomCowRate" class="form-input" min="0" step="1" placeholder="ડિફોલ્ટ ભાવ" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">અલગ ભેંસ ભાવ ₹/લિ. (વૈકલ્પિક)</label>
+          <input type="number" id="custCustomBufRate" class="form-input" min="0" step="1" placeholder="ડિફોલ્ટ ભાવ" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">💾 ગ્રાહક સેવ કરો</button>
+    </form>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 2: PAUSE / VACATION MANAGEMENT
+     ========================================================= -->
+<div class="modal-backdrop" id="modalPause">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 class="modal-title" id="pauseModalTitle">🏖️ રજા સેટ કરો</h3>
+      <button type="button" class="close-btn" data-close="modalPause">&times;</button>
+    </div>
+    <input type="hidden" id="pauseCustId" />
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">રજા શરૂ તારીખ</label>
+        <input type="date" id="pauseStartDate" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">રજા પૂરી તારીખ</label>
+        <input type="date" id="pauseEndDate" class="form-input" />
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary btn-block" id="btnSavePause" style="margin-bottom:12px;">+ રજા ઉમેરો</button>
+    <div class="section-title">હાલની સેટ કરેલી રજાઓ</div>
+    <div id="pauseActiveList"></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 3: CALENDAR DAY QUICK EDIT
+     ========================================================= -->
+<div class="modal-backdrop" id="modalDayEdit">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 class="modal-title" id="dayEditTitle">તારીખ એન્ટ્રી સુધારો</h3>
+      <button type="button" class="close-btn" data-close="modalDayEdit">&times;</button>
+    </div>
+    <input type="hidden" id="dayEditCustId" />
+    <input type="hidden" id="dayEditDate" />
+
+    <div class="card" style="background:var(--surface-subtle);">
+      <div class="section-title">☀️ સવારની એન્ટ્રી</div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">ગાય (લિ.)</label>
+          <input type="number" id="dayEditMornCow" class="form-input" min="0" step="0.25" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ભેંસ (લિ.)</label>
+          <input type="number" id="dayEditMornBuf" class="form-input" min="0" step="0.25" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">સ્થિતિ</label>
+        <select id="dayEditMornStatus" class="form-select">
+          <option value="none">-- એન્ટ્રી નથી --</option>
+          <option value="delivered">✓ આપ્યું</option>
+          <option value="absent">✗ નથી લીધું</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card" style="background:var(--surface-subtle);">
+      <div class="section-title">🌙 સાંજની એન્ટ્રી</div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">ગાય (લિ.)</label>
+          <input type="number" id="dayEditEveCow" class="form-input" min="0" step="0.25" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ભેંસ (લિ.)</label>
+          <input type="number" id="dayEditEveBuf" class="form-input" min="0" step="0.25" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">સ્થિતિ</label>
+        <select id="dayEditEveStatus" class="form-select">
+          <option value="none">-- એન્ટ્રી નથી --</option>
+          <option value="delivered">✓ આપ્યું</option>
+          <option value="absent">✗ નથી લીધું</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-block" id="btnSaveDayEdit">💾 ફેરફાર સેવ કરો</button>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 4: CASH PAYMENT RECORDING
+     ========================================================= -->
+<div class="modal-backdrop" id="modalPayment">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 class="modal-title" id="paymentModalTitle">💵 રોકડ જમા કરો</h3>
+      <button type="button" class="close-btn" data-close="modalPayment">&times;</button>
+    </div>
+    <input type="hidden" id="payCustId" />
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">રોકડ રકમ (₹) *</label>
+        <input type="number" id="payAmount" class="form-input" min="1" step="1" placeholder="દા.ત. 1500" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">તારીખ</label>
+        <input type="date" id="payDate" class="form-input" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">નોંધ (વૈકલ્પિક)</label>
+      <input type="text" id="payNote" class="form-input" placeholder="દા.ત. રોકડા આપ્યા" />
+    </div>
+    <button type="button" class="btn btn-primary btn-block" id="btnSavePayment" style="margin-bottom:12px;">✓ રોકડ જમા નોંધો</button>
+    <div class="section-title">આ મહિનાની જમા વિગત</div>
+    <div id="paymentHistoryList"></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 5: DIGITAL RECEIPT PNG PREVIEW
+     ========================================================= -->
+<div class="modal-backdrop" id="modalReceipt">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 class="modal-title">🖼️ ડિજિટલ બિલ રસીદ</h3>
+      <button type="button" class="close-btn" data-close="modalReceipt">&times;</button>
+    </div>
+    <div class="receipt-preview-wrap">
+      <img id="receiptPreviewImg" alt="દૂધ બિલ રસીદ" />
+    </div>
+    <div class="form-grid-2">
+      <button type="button" class="btn btn-primary" id="btnDownloadReceiptImg">⬇️ ફોટો ડાઉનલોડ</button>
+      <button type="button" class="btn btn-whatsapp" id="btnShareReceiptImg">📤 શેર કરો</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 6: SETTINGS & CLOUD SYNC
+     ========================================================= -->
+<div class="modal-backdrop" id="modalSettings">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 class="modal-title">⚙️ સેટિંગ્સ અને ક્લાઉડ બેકઅપ</h3>
+      <button type="button" class="close-btn" data-close="modalSettings">&times;</button>
+    </div>
+
+    <!-- Logged-In Vendor Info -->
+    <div class="card" style="background:var(--primary-soft); border-color:var(--primary-border);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <div style="font-weight:800; font-size:0.9rem; color:var(--primary-dark);" id="settingsVendorTitle">દૂધ હિસાબ</div>
+          <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted);" id="settingsVendorMobile">📱 -</div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" id="btnVendorLogout">🚪 લોગઆઉટ / ખાતું બદલો</button>
+      </div>
+    </div>
+
+    <!-- Cloud Sync Actions -->
+    <div class="card">
+      <div class="section-title">☁️ Google Cloud ઓટો-સિંક</div>
+      <p style="font-size:0.75rem; color:var(--text-muted); margin:0 0 9px;">
+        તમારા મોબાઈલ નંબર (<strong id="settingsCloudMobileNote">-</strong>) નો બધો હિસાબ સુરક્ષિત ક્લાઉડ સર્વર પર અલગ સેવ રહે છે.
+      </p>
+      <div class="form-grid-2">
+        <button type="button" class="btn btn-primary btn-sm" id="btnSyncNow">☁️ હમણાં સિંક કરો</button>
+        <button type="button" class="btn btn-soft btn-sm" id="btnRestoreFromSheet">📥 ક્લાઉડ ડેટા લાવો</button>
+      </div>
+    </div>
+
+    <!-- Dairy & Default Rates -->
+    <div class="card">
+      <div class="section-title">🥛 ડેરી અને દૂધના ભાવ</div>
+      <div class="form-group">
+        <label class="form-label">ડેરી / વ્યવસાયનું નામ</label>
+        <input type="text" id="setDairyName" class="form-input" placeholder="દૂધ હિસાબ" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">🐄 ગાય ભાવ (₹/લિ.)</label>
+          <input type="number" id="setCowRate" class="form-input" min="1" step="1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">🐃 ભેંસ ભાવ (₹/લિ.)</label>
+          <input type="number" id="setBuffaloRate" class="form-input" min="1" step="1" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm btn-block" id="btnSaveSettings">💾 સેટિંગ્સ સેવ કરો</button>
+    </div>
+
+    <!-- 4-Digit Screen PIN Lock -->
+    <div class="card">
+      <div class="section-title">
+        <span>🔒 ૪-અંકનો સ્ક્રીન PIN લોક</span>
+        <span class="badge" id="pinStatusBadge" style="background:var(--surface-subtle); color:var(--text-muted);">બંધ છે</span>
+      </div>
+      <p style="font-size:0.75rem; color:var(--text-muted); margin:0 0 9px;">
+        ચાલુ રાખવાથી એપ ખોલતી વખતે તમારો ૪-અંકનો લોગિન PIN પૂછશે, જેથી બીજા કોઈના હાથમાં ફોન જાય તો હિસાબ સુરક્ષિત રહે.
+      </p>
+      <button type="button" class="btn btn-primary btn-sm btn-block" id="btnTogglePinLock">🔒 સ્ક્રીન PIN લોક ચાલુ કરો</button>
+    </div>
+
+    <!-- Local JSON Backup -->
+    <div class="card">
+      <div class="section-title">💾 લોકલ ફાઈલ બેકઅપ</div>
+      <div class="form-grid-2">
+        <button type="button" class="btn btn-soft btn-sm" id="btnExportJson">⬇️ બેકઅપ ડાઉનલોડ</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnImportJsonTrigger">⬆️ બેકઅપ રિસ્ટોર</button>
+        <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
+      </div>
+    </div>
+
+    <!-- Data Management -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="section-title">🛠️ ડેટા મેનેજમેન્ટ</div>
+      <button type="button" class="btn btn-danger btn-sm btn-block" id="btnResetData">🗑️ આ ખાતાનો બધો ડેટા સાફ કરો</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 7: CUSTOM CONFIRMATION DIALOG
+     ========================================================= -->
+<div class="modal-backdrop" id="modalConfirm">
+  <div class="modal-sheet" style="max-width:400px;">
+    <div class="modal-header">
+      <h3 class="modal-title" id="confirmTitle">ખાતરી કરો</h3>
+      <button type="button" class="close-btn" data-close="modalConfirm">&times;</button>
+    </div>
+    <p id="confirmMessage" style="font-size:0.86rem; color:var(--text); margin:0 0 16px;"></p>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn btn-outline" style="flex:1;" data-close="modalConfirm">રદ કરો</button>
+      <button type="button" class="btn btn-danger-solid" style="flex:1;" id="btnConfirmYes">હા, આગળ વધો</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     VENDOR LOGIN / REGISTRATION OVERLAY (MULTI-USER)
+     ========================================================= -->
+<div class="auth-overlay" id="vendorAuthOverlay">
+  <div class="auth-card">
+    <div class="auth-logo">🥛</div>
+    <h2 style="margin:0 0 4px; text-align:center; font-size:1.22rem; font-weight:800;">દૂધ હિસાબ - વેપારી લોગિન</h2>
+    <p style="margin:0 0 16px; text-align:center; font-size:0.78rem; color:var(--text-muted);">
+      તમારો મોબાઈલ નંબર અને ૪-અંકનો PIN નાખો. દરેક વેપારીનો હિસાબ ક્લાઉડમાં અલગ-અલગ સુરક્ષિત રહેશે.
+    </p>
+
+    <div class="auth-error" id="vendorAuthError"></div>
+
+    <form id="formVendorAuth">
+      <div class="form-group">
+        <label class="form-label">ડેરી / વ્યવસાયનું નામ</label>
+        <input type="text" id="authVendorDairy" class="form-input" value="દૂધ હિસાબ" placeholder="દા.ત. શ્રીજી ગૌશાળા" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">મોબાઈલ નંબર (10 અંક) *</label>
+        <input type="tel" id="authVendorMobile" class="form-input" placeholder="9876543210" maxlength="10" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">૪-અંકનો સુરક્ષા PIN (નવો બનાવો અથવા જૂનો નાખો) *</label>
+        <input type="password" inputmode="numeric" id="authVendorPin" class="form-input" placeholder="****" maxlength="4" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="btnSubmitVendorAuth">આગળ વધો / લોગિન કરો ✓</button>
+    </form>
+  </div>
+</div>
+
+<!-- =========================================================
+     FULL-SCREEN 4-DIGIT SAFETY PIN LOCK OVERLAY
+     ========================================================= -->
+<div class="pin-overlay" id="pinLockOverlay">
+  <div style="font-size:2.2rem;">🔒</div>
+  <h2 id="pinLockDairyTitle" style="margin:8px 0 2px; font-size:1.15rem; font-weight:800;">દૂધ હિસાબ</h2>
+  <p style="margin:0; font-size:0.8rem; color:var(--text-muted);">એપ ખોલવા માટે ૪-અંકનો PIN નાખો</p>
+  <div class="pin-dots" id="pinDotsWrap">
+    <span class="pin-dot"></span>
+    <span class="pin-dot"></span>
+    <span class="pin-dot"></span>
+    <span class="pin-dot"></span>
+  </div>
+  <div id="pinErrorText" style="min-height:20px; font-size:0.78rem; font-weight:700; color:var(--red-text);"></div>
+  <div class="pin-keypad">
+    <button type="button" class="pin-key" data-pin-key="1">1</button>
+    <button type="button" class="pin-key" data-pin-key="2">2</button>
+    <button type="button" class="pin-key" data-pin-key="3">3</button>
+    <button type="button" class="pin-key" data-pin-key="4">4</button>
+    <button type="button" class="pin-key" data-pin-key="5">5</button>
+    <button type="button" class="pin-key" data-pin-key="6">6</button>
+    <button type="button" class="pin-key" data-pin-key="7">7</button>
+    <button type="button" class="pin-key" data-pin-key="8">8</button>
+    <button type="button" class="pin-key" data-pin-key="9">9</button>
+    <button type="button" class="pin-key" data-pin-key="clear" style="font-size:0.85rem;">સાફ</button>
+    <button type="button" class="pin-key" data-pin-key="0">0</button>
+    <button type="button" class="pin-key" data-pin-key="back">⌫</button>
+  </div>
+  <button type="button" class="btn btn-outline btn-sm" id="btnForgotPinReset" style="margin-top:20px;">PIN લોક બંધ કરવો છે?</button>
+</div>
+
+<!-- =========================================================
+     TOAST MESSAGE
+     ========================================================= -->
+<div class="toast-msg" id="toastMsg"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     LOCKED CENTRAL CLOUD SERVER URL (HIDDEN FROM UI)
+     ===================================================================== */
+  const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbwqTg_EbMJzfjYRtP6gNntSnT_4ubl5NuNIGmezvlIRCqFG65oYCUZyrLLv9JB0MR-b-A/exec";
+
+  const ACTIVE_VENDOR_KEY = 'doodh_active_vendor_multi_v1';
+  const THEME_KEY = 'doodh_hisab_theme';
+
+  /* =====================================================================
+     UTILITY HELPERS
+     ===================================================================== */
+  function normalizeGujaratiDigits(str) {
+    const gujDigits = '૦૧૨૩૪૫૬૭૮૯';
+    return String(str || '').replace(/[૦-૯]/g, function (ch) {
+      return String(gujDigits.indexOf(ch));
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatNum(n) {
+    const val = Math.round((Number(n) || 0) * 100) / 100;
+    return Number.isInteger(val) ? String(val) : val.toFixed(2).replace(/\.?0+$/, '');
+  }
+
+  function formatMoney(n) {
+    const val = Math.round(Number(n) || 0);
+    return '₹' + val.toLocaleString('en-IN');
+  }
+
+  function getTodayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function addDays(dateStr, delta) {
+    const parts = String(dateStr).split('-').map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    d.setDate(d.getDate() + delta);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatShortDate(dateStr) {
+    if (!dateStr) return '';
+    const p = String(dateStr).split('-');
+    if (p.length !== 3) return dateStr;
+    return `${p[2]}/${p[1]}/${p[0]}`;
+  }
+
+  function getMonthKey(dateStr) {
+    return String(dateStr || getTodayStr()).slice(0, 7);
+  }
+
+  function shiftMonthKey(monthKey, delta) {
+    const p = String(monthKey).split('-').map(Number);
+    const d = new Date(p[0], p[1] - 1 + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function formatMonthGujarati(monthKey) {
+    const months = [
+      'જાન્યુઆરી', 'ફેબ્રુઆરી', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન',
+      'જુલાઈ', 'ઓગસ્ટ', 'સપ્ટેમ્બર', 'ઓક્ટોબર', 'નવેમ્બર', 'ડિસેમ્બર'
+    ];
+    const p = String(monthKey).split('-').map(Number);
+    if (p.length < 2 || !months[p[1] - 1]) return monthKey;
+    return `${months[p[1] - 1]} ${p[0]} (${monthKey})`;
+  }
+
+  function getDaysInMonth(monthKey) {
+    const p = String(monthKey).split('-').map(Number);
+    return new Date(p[0], p[1], 0).getDate();
+  }
+
+  /* =====================================================================
+     THEME MANAGEMENT (LIGHT / DARK)
+     ===================================================================== */
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    const btn = document.getElementById('btnToggleTheme');
+    if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved) {
+      applyTheme(saved);
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      applyTheme('dark');
+    } else {
+      applyTheme('light');
+    }
+  }
+
+  /* =====================================================================
+     MULTI-USER ISOLATED STORAGE & STATE
+     ===================================================================== */
+  function getVendorStorageKey(mobile) {
+    return `doodh_hisab_multi_v1_${String(mobile || '').replace(/\D/g, '')}`;
+  }
+
+  function getActiveVendor() {
+    try {
+      const raw = localStorage.getItem(ACTIVE_VENDOR_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.mobile && parsed.pin) return parsed;
+    } catch (e) {}
+    return null;
+  }
+
+  function setActiveVendor(vendorObj) {
+    if (!vendorObj) {
+      localStorage.removeItem(ACTIVE_VENDOR_KEY);
+    } else {
+      localStorage.setItem(ACTIVE_VENDOR_KEY, JSON.stringify(vendorObj));
+    }
+  }
+
+  function createCleanVendorState(dairyName) {
+    return {
+      settings: {
+        dairyName: (dairyName || '').trim() || 'દૂધ હિસાબ',
+        cowRate: 60,
+        buffaloRate: 75,
+        pinEnabled: false
+      },
+      customers: [],
+      entries: {},
+      payments: [],
+      canStock: {},
+      sentBills: {}
+    };
+  }
+
+  function normalizeState(rawObj, fallbackDairyName) {
+    const base = rawObj && typeof rawObj === 'object' ? rawObj : {};
+    const customers = Array.isArray(base.customers) ? base.customers : [];
+    customers.forEach(function (c, idx) {
+      if (typeof c.order !== 'number') c.order = idx;
+      if (!Array.isArray(c.pauses)) c.pauses = [];
+      if (c.gpsLat === undefined) c.gpsLat = null;
+      if (c.gpsLng === undefined) c.gpsLng = null;
+    });
+    customers.sort(function (a, b) { return a.order - b.order; });
+
+    const incomingEntries = (base.entries && typeof base.entries === 'object')
+      ? base.entries
+      : ((base.deliveries && typeof base.deliveries === 'object') ? base.deliveries : {});
+
+    const cleanSettings = Object.assign({
+      dairyName: fallbackDairyName || 'દૂધ હિસાબ',
+      cowRate: 60,
+      buffaloRate: 75,
+      pinEnabled: false
+    }, base.settings || {});
+    delete cleanSettings.gasUrl;
+
+    return {
+      settings: cleanSettings,
+      customers: customers,
+      entries: incomingEntries,
+      payments: Array.isArray(base.payments) ? base.payments : [],
+      canStock: base.canStock && typeof base.canStock === 'object' ? base.canStock : {},
+      sentBills: base.sentBills && typeof base.sentBills === 'object' ? base.sentBills : {}
+    };
+  }
+
+  let activeVendor = getActiveVendor();
+  let state = activeVendor
+    ? normalizeState(JSON.parse(localStorage.getItem(getVendorStorageKey(activeVendor.mobile)) || 'null'), activeVendor.dairyName)
+    : createCleanVendorState('દૂધ હિસાબ');
+
+  const ui = {
+    activeTab: 'daily',
+    dailyDate: getTodayStr(),
+    dailyShift: 'morning',
+    dailySociety: 'ALL',
+    dailySearch: '',
+    pauseOverrides: {},
+    custSociety: 'ALL',
+    custSearch: '',
+    calCustomerId: state.customers[0] ? state.customers[0].id : '',
+    calMonth: getMonthKey(getTodayStr()),
+    billMonth: getMonthKey(getTodayStr()),
+    billFilter: 'ALL',
+    repSubTab: 'daily',
+    repDate: getTodayStr(),
+    repMonth: getMonthKey(getTodayStr()),
+    absenceAlertExpanded: false,
+    canCardExpanded: true,
+    gpsActive: false,
+    gpsWatchId: null,
+    userCoords: null,
+    pinBuffer: '',
+    currentReceiptDataUrl: '',
+    currentReceiptFilename: 'doodh_bill.png'
+  };
+
+  /* =====================================================================
+     TOAST & MODALS
+     ===================================================================== */
+  let toastTimer = null;
+  function showToast(msg, type) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = msg;
+    el.className = 'toast-msg show' + (type === 'error' ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, 2800);
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('open');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  let confirmCallback = null;
+  function openConfirm(title, message, onYes) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    confirmCallback = onYes;
+    openModal('modalConfirm');
+  }
+
+  function copyTextToClipboard(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('ક્લિપબોર્ડ પર કોપી થઈ ગયું ✓');
+    } catch (e) {
+      showToast('કોપી કરવામાં નિષ્ફળ', 'error');
+    }
+    document.body.removeChild(ta);
+  }
+
+  /* =====================================================================
+     GOOGLE SHEETS AUTO-SYNC ENGINE
+     ===================================================================== */
+  let syncDebounceTimer = null;
+  let pendingSync = false;
+
+  function updateSyncPill(mode) {
+    const pill = document.getElementById('syncStatusPill');
+    if (!pill) return;
+    pill.classList.remove('syncing', 'offline');
+    if (mode === 'synced') {
+      pill.textContent = '☁️ સિંક થઈ ગયું';
+    } else if (mode === 'syncing') {
+      pill.textContent = '⏳ સિંક થાય છે...';
+      pill.classList.add('syncing');
+    } else {
+      pill.textContent = '📴 ઓફલાઈન (બાકી)';
+      pill.classList.add('offline');
+    }
+  }
+
+  function buildSyncPayload() {
+    return {
+      action: 'sync',
+      mobile: activeVendor ? activeVendor.mobile : '',
+      pin: activeVendor ? activeVendor.pin : '',
+      dairyName: state.settings.dairyName || (activeVendor ? activeVendor.dairyName : 'દૂધ હિસાબ'),
+      data: state
+    };
+  }
+
+  function saveState() {
+    if (!activeVendor || !activeVendor.mobile) return;
+    localStorage.setItem(getVendorStorageKey(activeVendor.mobile), JSON.stringify(state));
+    pendingSync = true;
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(function () {
+      pushToGoogleSheets(true);
+    }, 1200);
+  }
+
+  async function pushToGoogleSheets(silent) {
+    if (!activeVendor || !activeVendor.mobile) return false;
+    if (!navigator.onLine) {
+      pendingSync = true;
+      updateSyncPill('offline');
+      if (!silent) showToast('ઈન્ટરનેટ બંધ છે — નેટ આવતા આપમેળે સિંક થશે', 'error');
+      return false;
+    }
+
+    updateSyncPill('syncing');
+    try {
+      const resp = await fetch(CLOUD_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(buildSyncPayload())
+      });
+      const data = await resp.json();
+      if (data && (data.status === 'ok' || data.result === 'success' || data.success)) {
+        pendingSync = false;
+        updateSyncPill('synced');
+        if (!silent) showToast('ક્લાઉડ સાથે સિંક થઈ ગયું ✓');
+        return true;
+      }
+      if (data && data.status === 'wrong_pin') {
+        pendingSync = false;
+        updateSyncPill('offline');
+        if (!silent) showToast('❌ ખોટો PIN! સાચો ૪-અંકનો PIN નાખો.', 'error');
+        return false;
+      }
+      throw new Error((data && data.message) || 'Sync error');
+    } catch (err) {
+      pendingSync = true;
+      updateSyncPill('offline');
+      if (!silent) showToast('ક્લાઉડ સિંકમાં ભૂલ આવી — થોડીવાર પછી પ્રયાસ કરો', 'error');
+      return false;
+    }
+  }
+
+  async function restoreFromGoogleSheets() {
+    if (!activeVendor || !activeVendor.mobile) return;
+    if (!navigator.onLine) {
+      showToast('ઈન્ટરનેટ ચાલુ કરો', 'error');
+      return;
+    }
+
+    updateSyncPill('syncing');
+    try {
+      const resp = await fetch(CLOUD_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'auth_restore',
+          mobile: activeVendor.mobile,
+          pin: activeVendor.pin,
+          dairyName: state.settings.dairyName || activeVendor.dairyName || 'દૂધ હિસાબ'
+        })
+      });
+      const res = await resp.json();
+
+      if (res && res.status === 'wrong_pin') {
+        updateSyncPill('offline');
+        showToast('❌ ખોટો PIN! સાચો ૪-અંકનો PIN નાખો.', 'error');
+        return;
+      }
+
+      if (res && res.status === 'existing' && res.data && typeof res.data === 'object') {
+        state = normalizeState(res.data, activeVendor.dairyName);
+        localStorage.setItem(getVendorStorageKey(activeVendor.mobile), JSON.stringify(state));
+        if (state.settings.dairyName) {
+          activeVendor.dairyName = state.settings.dairyName;
+          setActiveVendor(activeVendor);
+        }
+        ui.calCustomerId = state.customers[0] ? state.customers[0].id : '';
+        pendingSync = false;
+        updateSyncPill('synced');
+        closeModal('modalSettings');
+        renderActiveTab();
+        showToast('ક્લાઉડમાંથી બધો ડેટા પાછો આવી ગયો ✓');
+        return;
+      }
+
+      updateSyncPill('synced');
+      showToast('ક્લાઉડમાં હજુ કોઈ જૂનો ડેટા સેવ નથી', 'error');
+    } catch (err) {
+      updateSyncPill('offline');
+      showToast('ક્લાઉડમાંથી ડેટા લાવવામાં ભૂલ આવી', 'error');
+    }
+  }
+
+  /* =====================================================================
+     VENDOR AUTHENTICATION (LOGIN / REGISTER)
+     ===================================================================== */
+  function showVendorAuthScreen() {
+    document.getElementById('vendorAuthOverlay').classList.add('open');
+  }
+
+  function hideVendorAuthScreen() {
+    document.getElementById('vendorAuthOverlay').classList.remove('open');
+  }
+
+  function completeVendorLogin(vendorObj, loadedState, syncNeeded) {
+    activeVendor = {
+      mobile: vendorObj.mobile,
+      pin: vendorObj.pin,
+      dairyName: loadedState.settings.dairyName || vendorObj.dairyName || 'દૂધ હિસાબ'
+    };
+    setActiveVendor(activeVendor);
+    state = loadedState;
+    localStorage.setItem(getVendorStorageKey(activeVendor.mobile), JSON.stringify(state));
+    ui.calCustomerId = state.customers[0] ? state.customers[0].id : '';
+    hideVendorAuthScreen();
+    renderActiveTab();
+
+    if (syncNeeded) {
+      pendingSync = true;
+      pushToGoogleSheets(true);
+    } else {
+      pendingSync = false;
+      updateSyncPill(navigator.onLine ? 'synced' : 'offline');
+    }
+  }
+
+  async function handleVendorAuthSubmit(e) {
+    e.preventDefault();
+    const errBox = document.getElementById('vendorAuthError');
+    const submitBtn = document.getElementById('btnSubmitVendorAuth');
+    errBox.classList.remove('show');
+
+    const mobile = normalizeGujaratiDigits(document.getElementById('authVendorMobile').value).replace(/\D/g, '');
+    const pin = normalizeGujaratiDigits(document.getElementById('authVendorPin').value).replace(/\D/g, '');
+    const dairyInput = document.getElementById('authVendorDairy').value.trim();
+
+    if (mobile.length !== 10) {
+      errBox.textContent = '⚠️ કૃપા કરીને બરાબર ૧૦ અંકનો મોબાઈલ નંબર નાખો.';
+      errBox.classList.add('show');
+      return;
+    }
+    if (pin.length !== 4) {
+      errBox.textContent = '⚠️ કૃપા કરીને બરાબર ૪ અંકનો સુરક્ષા PIN નાખો.';
+      errBox.classList.add('show');
+      return;
+    }
+
+    const localKey = getVendorStorageKey(mobile);
+    const localRaw = localStorage.getItem(localKey);
+    const localPinSaved = localStorage.getItem(`${localKey}_pin`);
+
+    if (!navigator.onLine) {
+      if (localRaw) {
+        if (localPinSaved && localPinSaved !== pin) {
+          errBox.textContent = '❌ ખોટો PIN! સાચો ૪-અંકનો PIN નાખો.';
+          errBox.classList.add('show');
+          return;
+        }
+        const st = normalizeState(JSON.parse(localRaw), dairyInput || 'દૂધ હિસાબ');
+        localStorage.setItem(`${localKey}_pin`, pin);
+        completeVendorLogin({ mobile: mobile, pin: pin, dairyName: st.settings.dairyName }, st, true);
+        showToast('ઓફલાઈન લોગિન થયું ✓');
+      } else {
+        const fresh = createCleanVendorState(dairyInput || 'દૂધ હિસાબ');
+        localStorage.setItem(`${localKey}_pin`, pin);
+        completeVendorLogin({ mobile: mobile, pin: pin, dairyName: fresh.settings.dairyName }, fresh, true);
+        showToast('નવું ખાતું ઓફલાઈન શરૂ થયું — નેટ આવતા સિંક થશે ✓');
+      }
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ ચકાસી રહ્યું છે...';
+
+    try {
+      const resp = await fetch(CLOUD_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'auth_restore',
+          mobile: mobile,
+          pin: pin,
+          dairyName: dairyInput || 'દૂધ હિસાબ'
+        })
+      });
+      const res = await resp.json();
+
+      if (res && res.status === 'wrong_pin') {
+        errBox.textContent = '❌ ખોટો PIN! સાચો ૪-અંકનો PIN નાખો.';
+        errBox.classList.add('show');
+        return;
+      }
+
+      if (res && res.status === 'existing' && res.data && typeof res.data === 'object') {
+        const restored = normalizeState(res.data, dairyInput || res.dairyName || 'દૂધ હિસાબ');
+        if (dairyInput) restored.settings.dairyName = dairyInput;
+        localStorage.setItem(`${localKey}_pin`, pin);
+        completeVendorLogin({ mobile: mobile, pin: pin, dairyName: restored.settings.dairyName }, restored, false);
+        showToast(`સ્વાગત છે ${restored.settings.dairyName}! જૂનો ડેટા પાછો આવી ગયો ✓`);
+        return;
+      }
+
+      const freshState = localRaw
+        ? normalizeState(JSON.parse(localRaw), dairyInput || 'દૂધ હિસાબ')
+        : createCleanVendorState(dairyInput || 'દૂધ હિસાબ');
+      if (dairyInput) freshState.settings.dairyName = dairyInput;
+      localStorage.setItem(`${localKey}_pin`, pin);
+      completeVendorLogin({ mobile: mobile, pin: pin, dairyName: freshState.settings.dairyName }, freshState, true);
+      showToast('નવું વેપારી ખાતું તૈયાર થઈ ગયું ✓');
+    } catch (err) {
+      if (localRaw) {
+        if (localPinSaved && localPinSaved !== pin) {
+          errBox.textContent = '❌ ખોટો PIN! સાચો ૪-અંકનો PIN નાખો.';
+          errBox.classList.add('show');
+          return;
+        }
+        const st = normalizeState(JSON.parse(localRaw), dairyInput || 'દૂધ હિસાબ');
+        localStorage.setItem(`${localKey}_pin`, pin);
+        completeVendorLogin({ mobile: mobile, pin: pin, dairyName: st.settings.dairyName }, st, true);
+        showToast('લોકલ ખાતામાં લોગિન થયું ✓');
+      } else {
+        const fresh = createCleanVendorState(dairyInput || 'દૂધ હિસાબ');
+        localStorage.setItem(`${localKey}_pin`, pin);
+        completeVendorLogin({ mobile: mobile, pin: pin, dairyName: fresh.settings.dairyName }, fresh, true);
+        showToast('નવું ખાતું શરૂ થયું ✓');
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'આગળ વધો / લોગિન કરો ✓';
+    }
+  }
+
+  /* =====================================================================
+     CORE DOMAIN DATA HELPERS
+     ===================================================================== */
+  function getOrderedCustomers() {
+    return [...state.customers].sort(function (a, b) {
+      return (a.order || 0) - (b.order || 0);
+    });
+  }
+
+  function getUniqueSocieties() {
+    const set = new Set();
+    state.customers.forEach(function (c) {
+      const addr = (c.address || '').trim();
+      if (addr) set.add(addr);
+    });
+    return Array.from(set);
+  }
+
+  function renderSocietyPillsHtml(activeSoc) {
+    const socs = getUniqueSocieties();
+    if (socs.length === 0) return '';
+    const allBtn = `<button type="button" class="pill-btn ${activeSoc === 'ALL' ? 'active' : ''}" data-soc="ALL">બધા (${state.customers.length})</button>`;
+    const items = socs.map(function (s) {
+      return `<button type="button" class="pill-btn ${activeSoc === s ? 'active' : ''}" data-soc="${escapeHtml(s)}">${escapeHtml(s)}</button>`;
+    }).join('');
+    return allBtn + items;
+  }
+
+  function getCustomerCowRate(cust) {
+    if (cust && cust.customCowRate !== undefined && cust.customCowRate !== null && cust.customCowRate !== '' && Number(cust.customCowRate) > 0) {
+      return Number(cust.customCowRate);
+    }
+    return Number(state.settings.cowRate) || 60;
+  }
+
+  function getCustomerBufRate(cust) {
+    if (cust && cust.customBuffaloRate !== undefined && cust.customBuffaloRate !== null && cust.customBuffaloRate !== '' && Number(cust.customBuffaloRate) > 0) {
+      return Number(cust.customBuffaloRate);
+    }
+    return Number(state.settings.buffaloRate) || 75;
+  }
+
+  function milkTypeBadgeHtml(milkType) {
+    if (milkType === 'cow') return '<span class="badge badge-cow">🐄 ગાય</span>';
+    if (milkType === 'buffalo') return '<span class="badge badge-buffalo">🐃 ભેંસ</span>';
+    return '<span class="badge badge-both">🐄+🐃 બંને</span>';
+  }
+
+  function getActivePause(cust, dateStr) {
+    if (!cust || !Array.isArray(cust.pauses)) return null;
+    for (let i = 0; i < cust.pauses.length; i++) {
+      const p = cust.pauses[i];
+      if (p.start && p.end && dateStr >= p.start && dateStr <= p.end) {
+        return p;
+      }
+    }
+    return null;
+  }
+
+  function getDefaultShiftQuantities(cust, shift) {
+    const isMorn = shift === 'morning';
+    let cow = 0;
+    let buf = 0;
+    if (cust.milkType === 'cow' || cust.milkType === 'both') {
+      cow = Number(isMorn ? cust.morningCow : cust.eveningCow) || 0;
+    }
+    if (cust.milkType === 'buffalo' || cust.milkType === 'both') {
+      buf = Number(isMorn ? cust.morningBuffalo : cust.eveningBuffalo) || 0;
+    }
+    return { cow: cow, buffalo: buf };
+  }
+
+  function getShiftEntry(dateStr, custId, shift) {
+    return state.entries?.[dateStr]?.[custId]?.[shift] || null;
+  }
+
+  function setShiftEntry(dateStr, custId, shift, record) {
+    if (!state.entries[dateStr]) state.entries[dateStr] = {};
+    if (!state.entries[dateStr][custId]) state.entries[dateStr][custId] = {};
+    if (!record) {
+      delete state.entries[dateStr][custId][shift];
+    } else {
+      state.entries[dateStr][custId][shift] = record;
+    }
+    saveState();
+  }
+
+  function getEffectiveShiftQuantities(cust, dateStr, shift) {
+    const entry = getShiftEntry(dateStr, cust.id, shift);
+    if (entry) {
+      return {
+        cow: Number(entry.cow) || 0,
+        buffalo: Number(entry.buffalo) || 0,
+        status: entry.status
+      };
+    }
+    const def = getDefaultShiftQuantities(cust, shift);
+    return { cow: def.cow, buffalo: def.buffalo, status: 'pending' };
+  }
+
+  function getDaySummaryForCustomer(cust, dateStr) {
+    const pause = getActivePause(cust, dateStr);
+    const mEntry = getShiftEntry(dateStr, cust.id, 'morning');
+    const eEntry = getShiftEntry(dateStr, cust.id, 'evening');
+
+    let cow = 0;
+    let buffalo = 0;
+    let hasDelivered = false;
+    let hasAbsent = false;
+
+    if (mEntry) {
+      if (mEntry.status === 'delivered') {
+        cow += Number(mEntry.cow) || 0;
+        buffalo += Number(mEntry.buffalo) || 0;
+        hasDelivered = true;
+      } else if (mEntry.status === 'absent') {
+        hasAbsent = true;
+      }
+    }
+
+    if (eEntry) {
+      if (eEntry.status === 'delivered') {
+        cow += Number(eEntry.cow) || 0;
+        buffalo += Number(eEntry.buffalo) || 0;
+        hasDelivered = true;
+      } else if (eEntry.status === 'absent') {
+        hasAbsent = true;
+      }
+    }
+
+    let status = 'none';
+    if (hasDelivered) status = 'delivered';
+    else if (pause) status = 'paused';
+    else if (hasAbsent) status = 'absent';
+
+    return {
+      cow: cow,
+      buffalo: buffalo,
+      total: cow + buffalo,
+      status: status,
+      paused: Boolean(pause)
+    };
+  }
+
+  function isBillSent(monthKey, custId) {
+    return Boolean(state.sentBills?.[monthKey]?.[custId]);
+  }
+
+  function setBillSent(monthKey, custId, val) {
+    if (!state.sentBills[monthKey]) state.sentBills[monthKey] = {};
+    state.sentBills[monthKey][custId] = Boolean(val);
+    saveState();
+  }
+
+  /* =====================================================================
+     GPS NEARBY HOUSE AUTO-DETECT (HAVERSINE)
+     ===================================================================== */
+  function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = function (deg) { return (deg * Math.PI) / 180; };
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Math.round(R * c);
+  }
+
+  function toggleGpsNearby() {
+    const btn = document.getElementById('btnToggleGpsNearby');
+    if (ui.gpsActive) {
+      ui.gpsActive = false;
+      if (ui.gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(ui.gpsWatchId);
+        ui.gpsWatchId = null;
+      }
+      btn.classList.remove('gps-active');
+      btn.textContent = '📍 નજીકનું ઘર શોધો (GPS)';
+      renderDailyTab();
+      return;
+    }
+
+    const hasAnyGps = state.customers.some(function (c) {
+      return typeof c.gpsLat === 'number' && typeof c.gpsLng === 'number';
+    });
+    if (!hasAnyGps) {
+      showToast('પહેલા "ગ્રાહકો" ટેબમાં જઈને ઘરનું લોકેશન સેવ કરો', 'error');
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      showToast('તમારા ફોનમાં GPS સપોર્ટ નથી', 'error');
+      return;
+    }
+
+    btn.textContent = '⏳ GPS લોકેશન શોધે છે...';
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        ui.gpsActive = true;
+        ui.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        btn.classList.add('gps-active');
+        btn.textContent = '📍 GPS નજીકનું ઘર ચાલુ છે (બંધ કરો)';
+        renderDailyTab();
+      },
+      function () {
+        btn.textContent = '📍 નજીકનું ઘર શોધો (GPS)';
+        showToast('ફોનનું Location (GPS) ચાલુ કરો', 'error');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+
+    ui.gpsWatchId = navigator.geolocation.watchPosition(
+      function (pos) {
+        if (ui.gpsActive) {
+          ui.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          renderDailyTab();
+        }
+      },
+      function () {},
+      { enableHighAccuracy: true, maximumAge: 5000 }
+    );
+  }
+
+  function getNearestCustomerDistanceMap() {
+    const map = {};
+    if (!ui.gpsActive || !ui.userCoords) return map;
+    state.customers.forEach(function (c) {
+      if (typeof c.gpsLat === 'number' && typeof c.gpsLng === 'number') {
+        map[c.id] = calculateHaversineMeters(ui.userCoords.lat, ui.userCoords.lng, c.gpsLat, c.gpsLng);
+      }
+    });
+    return map;
+  }
+
+  /* =====================================================================
+     3-DAY CONSECUTIVE ABSENCE ALERT
+     ===================================================================== */
+  function getConsecutiveAbsentCustomers(targetDateStr) {
+    const days = [targetDateStr, addDays(targetDateStr, -1), addDays(targetDateStr, -2)];
+    const d2 = days[2];
+
+    return getOrderedCustomers().filter(function (cust) {
+      if (days.some(function (d) { return Boolean(getActivePause(cust, d)); })) return false;
+
+      const allExplicitAbsent = days.every(function (d) {
+        const info = getDaySummaryForCustomer(cust, d);
+        return !info.paused && info.status === 'absent' && info.total === 0;
+      });
+      if (allExplicitAbsent) return true;
+
+      const hasEarlierActivity = Object.keys(state.entries || {}).some(function (dt) {
+        if (dt > d2) return false;
+        const eObj = state.entries[dt]?.[cust.id];
+        return Boolean(eObj && (eObj.morning || eObj.evening));
+      });
+      if (!hasEarlierActivity) return false;
+
+      return days.every(function (d) {
+        const info = getDaySummaryForCustomer(cust, d);
+        return !info.paused && info.total === 0;
+      });
+    });
+  }
+
+  /* =====================================================================
+     4-DIGIT SAFETY PIN LOCK
+     ===================================================================== */
+  function getActiveLockPin() {
+    if (!state.settings.pinEnabled || !activeVendor || !activeVendor.pin) return '';
+    return String(activeVendor.pin);
+  }
+
+  function updatePinDotsUI() {
+    const dots = document.querySelectorAll('#pinDotsWrap .pin-dot');
+    dots.forEach(function (dot, i) {
+      dot.classList.toggle('filled', i < ui.pinBuffer.length);
+    });
+  }
+
+  function showPinLockScreen() {
+    const lockPin = getActiveLockPin();
+    if (!lockPin || lockPin.length !== 4) return;
+    ui.pinBuffer = '';
+    document.getElementById('pinLockDairyTitle').textContent = state.settings.dairyName || 'દૂધ હિસાબ';
+    document.getElementById('pinErrorText').textContent = '';
+    updatePinDotsUI();
+    document.getElementById('pinLockOverlay').classList.add('open');
+  }
+
+  function handlePinKey(key) {
+    const errEl = document.getElementById('pinErrorText');
+    const lockPin = getActiveLockPin();
+    if (key === 'clear') {
+      ui.pinBuffer = '';
+      errEl.textContent = '';
+      updatePinDotsUI();
+      return;
+    }
+    if (key === 'back') {
+      ui.pinBuffer = ui.pinBuffer.slice(0, -1);
+      errEl.textContent = '';
+      updatePinDotsUI();
+      return;
+    }
+    if (ui.pinBuffer.length >= 4) return;
+    ui.pinBuffer += String(key);
+    updatePinDotsUI();
+
+    if (ui.pinBuffer.length === 4) {
+      if (ui.pinBuffer === lockPin) {
+        document.getElementById('pinLockOverlay').classList.remove('open');
+        ui.pinBuffer = '';
+        showToast('એપ અનલોક થઈ ગઈ ✓');
+      } else {
+        errEl.textContent = '❌ ખોટો PIN! ફરી પ્રયાસ કરો';
+        setTimeout(function () {
+          ui.pinBuffer = '';
+          updatePinDotsUI();
+        }, 420);
+      }
+    }
+  }
+
+  /* =====================================================================
+     RENDER CONTROLLER & HEADER
+     ===================================================================== */
+  function renderHeader() {
+    document.getElementById('headerDairyName').textContent = state.settings.dairyName || 'દૂધ હિસાબ';
+    const subEl = document.getElementById('headerVendorSubtitle');
+    if (subEl) {
+      subEl.textContent = activeVendor && activeVendor.mobile
+        ? `📱 ${activeVendor.mobile} • ફક્ત રોકડ હિસાબ`
+        : 'ફક્ત દૂધ • રોકડ હિસાબ';
+    }
+    const lockBtn = document.getElementById('btnLockApp');
+    if (lockBtn) {
+      lockBtn.style.display = getActiveLockPin() ? 'inline-flex' : 'none';
+    }
+    if (!pendingSync && navigator.onLine) {
+      updateSyncPill('synced');
+    } else {
+      updateSyncPill('offline');
+    }
+  }
+
+  function renderActiveTab() {
+    renderHeader();
+    document.querySelectorAll('.tab-view').forEach(function (el) { el.classList.remove('active'); });
+    document.querySelectorAll('.nav-tab').forEach(function (el) {
+      el.classList.toggle('active', el.dataset.tab === ui.activeTab);
+    });
+
+    if (ui.activeTab === 'daily') {
+      document.getElementById('viewDaily').classList.add('active');
+      renderDailyTab();
+    } else if (ui.activeTab === 'customers') {
+      document.getElementById('viewCustomers').classList.add('active');
+      renderCustomersTab();
+    } else if (ui.activeTab === 'calendar') {
+      document.getElementById('viewCalendar').classList.add('active');
+      renderCalendarTab();
+    } else if (ui.activeTab === 'bills') {
+      document.getElementById('viewBills').classList.add('active');
+      renderBillsTab();
+    } else if (ui.activeTab === 'reports') {
+      document.getElementById('viewReports').classList.add('active');
+      renderReportsTab();
+    }
+  }
+
+  /* =====================================================================
+     TAB 1 RENDER: DAILY DELIVERY
+     ===================================================================== */
+  function updateCanRemainingUI(deliveredCowL, deliveredBufL) {
+    const canObj = state.canStock?.[ui.dailyDate]?.[ui.dailyShift] || { cow: '', buffalo: '' };
+    const cowTaken = Number(canObj.cow) || 0;
+    const bufTaken = Number(canObj.buffalo) || 0;
+
+    const remCow = cowTaken - deliveredCowL;
+    const remBuf = bufTaken - deliveredBufL;
+
+    const remCowEl = document.getElementById('remCanCow');
+    const remBufEl = document.getElementById('remCanBuffalo');
+
+    remCowEl.textContent = cowTaken > 0
+      ? (remCow >= 0 ? `બાકી: ${formatNum(remCow)} લિ.` : `ઘટ: ${formatNum(Math.abs(remCow))} લિ.`)
+      : `અપાયું: ${formatNum(deliveredCowL)} લિ.`;
+    remCowEl.className = 'can-rem ' + (cowTaken > 0 && remCow < 0 ? 'low' : 'ok');
+
+    remBufEl.textContent = bufTaken > 0
+      ? (remBuf >= 0 ? `બાકી: ${formatNum(remBuf)} લિ.` : `ઘટ: ${formatNum(Math.abs(remBuf))} લિ.`)
+      : `અપાયું: ${formatNum(deliveredBufL)} લિ.`;
+    remBufEl.className = 'can-rem ' + (bufTaken > 0 && remBuf < 0 ? 'low' : 'ok');
+  }
+
+  function renderDailyTab() {
+    const dateStr = ui.dailyDate;
+    const shift = ui.dailyShift;
+    const shiftText = shift === 'morning' ? 'સવાર' : 'સાંજ';
+
+    document.getElementById('dailyDateInput').value = dateStr;
+    document.getElementById('btnShiftMorning').classList.toggle('active', shift === 'morning');
+    document.getElementById('btnShiftEvening').classList.toggle('active', shift === 'evening');
+
+    const ordered = getOrderedCustomers();
+    let activeHouses = 0;
+    let deliveredHouses = 0;
+    let shiftCowL = 0;
+    let shiftBufL = 0;
+
+    ordered.forEach(function (cust) {
+      const pause = getActivePause(cust, dateStr);
+      const overrideKey = `${dateStr}_${cust.id}`;
+      const entry = getShiftEntry(dateStr, cust.id, shift);
+      const isOverridden = Boolean(ui.pauseOverrides[overrideKey]) || (entry && entry.status === 'delivered');
+
+      if (!pause || isOverridden) {
+        activeHouses++;
+        if (entry && entry.status === 'delivered') {
+          deliveredHouses++;
+          shiftCowL += Number(entry.cow) || 0;
+          shiftBufL += Number(entry.buffalo) || 0;
+        }
+      }
+    });
+
+    const pct = activeHouses > 0 ? Math.round((deliveredHouses / activeHouses) * 100) : 0;
+    document.getElementById('progHouseText').textContent = `🏠 ${deliveredHouses} / ${activeHouses} ઘર પૂરા (${shiftText})`;
+    document.getElementById('progPercentText').textContent = `${pct}%`;
+    document.getElementById('progBarFill').style.width = `${pct}%`;
+    document.getElementById('progCowText').textContent = `🐄 ગાય: ${formatNum(shiftCowL)} લિ.`;
+    document.getElementById('progBufText').textContent = `🐃 ભેંસ: ${formatNum(shiftBufL)} લિ.`;
+    document.getElementById('progTotalText').textContent = `કુલ: ${formatNum(shiftCowL + shiftBufL)} લિ.`;
+
+    // Milk Can Tracker
+    document.getElementById('canCardTitle').textContent = `🥛 દૂધનો કેન / સ્ટોક (${shiftText})`;
+    document.getElementById('canCardGrid').classList.toggle('collapsed', !ui.canCardExpanded);
+    document.getElementById('canToggleArrow').textContent = ui.canCardExpanded ? 'સાથે લીધેલ લિટર ▲' : 'ખોલો ▼';
+
+    const canObj = state.canStock?.[dateStr]?.[shift] || { cow: '', buffalo: '' };
+    const canCowInput = document.getElementById('inputCanCow');
+    const canBufInput = document.getElementById('inputCanBuffalo');
+    if (document.activeElement !== canCowInput) canCowInput.value = canObj.cow !== '' ? canObj.cow : '';
+    if (document.activeElement !== canBufInput) canBufInput.value = canObj.buffalo !== '' ? canObj.buffalo : '';
+    updateCanRemainingUI(shiftCowL, shiftBufL);
+
+    // 3-Day Consecutive Absence Alert
+    const absentCusts = getConsecutiveAbsentCustomers(dateStr);
+    const absenceWrap = document.getElementById('absenceAlertContainer');
+    if (absentCusts.length === 0) {
+      absenceWrap.innerHTML = '';
+    } else {
+      const listHtml = ui.absenceAlertExpanded
+        ? `<div class="absence-list">${absentCusts.map(function (c) {
+            const ph = (c.phone || '').replace(/\D/g, '');
+            return `<div class="absence-item">
+              <span>• ${escapeHtml(c.name)} (${escapeHtml(c.address || 'સોસાયટી નથી')})</span>
+              ${ph.length >= 10 ? `<a href="tel:${ph}" class="btn btn-sm btn-danger">📞 ફોન</a>` : ''}
+            </div>`;
+          }).join('')}</div>`
+        : '';
+      absenceWrap.innerHTML = `
+        <div class="absence-banner">
+          <div class="absence-header" id="btnToggleAbsenceAlert">
+            <span>⚠️ ચેતવણી: ${absentCusts.length} ગ્રાહકે સતત ૩ દિવસ દૂધ નથી લીધું</span>
+            <span>${ui.absenceAlertExpanded ? '▲' : 'જુઓ ▼'}</span>
+          </div>
+          ${listHtml}
+        </div>`;
+    }
+
+    // Society Pills
+    if (ui.dailySociety !== 'ALL' && !getUniqueSocieties().includes(ui.dailySociety)) {
+      ui.dailySociety = 'ALL';
+    }
+    document.getElementById('dailySocietyPills').innerHTML = renderSocietyPillsHtml(ui.dailySociety);
+
+    // Filter & Sort List
+    const distMap = getNearestCustomerDistanceMap();
+    const q = ui.dailySearch.trim().toLowerCase();
+    let list = ordered.filter(function (c) {
+      const matchSoc = ui.dailySociety === 'ALL' || (c.address || '').trim() === ui.dailySociety;
+      const matchQ = !q || c.name.toLowerCase().includes(q) || (c.address || '').toLowerCase().includes(q);
+      return matchSoc && matchQ;
+    });
+
+    if (ui.gpsActive && Object.keys(distMap).length > 0) {
+      list = [...list].sort(function (a, b) {
+        const da = distMap[a.id] !== undefined ? distMap[a.id] : Number.MAX_SAFE_INTEGER;
+        const db = distMap[b.id] !== undefined ? distMap[b.id] : Number.MAX_SAFE_INTEGER;
+        return da - db;
+      });
+    }
+
+    const container = document.getElementById('dailyCustomerList');
+    if (list.length === 0) {
+      if (state.customers.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:2.2rem; margin-bottom:6px;">🥛</div>
+            <div style="font-weight:800; font-size:0.96rem;">તમારા ખાતામાં હજુ કોઈ ગ્રાહક નથી</div>
+            <div style="font-size:0.78rem; margin:5px 0 13px;">નીચેનું બટન દબાવીને તમારો પહેલો ગ્રાહક ઉમેરો.</div>
+            <button type="button" class="btn btn-primary" data-action="open-add-first">+ પહેલો ગ્રાહક ઉમેરો</button>
+          </div>`;
+      } else {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:2rem; margin-bottom:6px;">🔍</div>
+            <div style="font-weight:800;">આ ફિલ્ટરમાં કોઈ ગ્રાહક મળ્યા નથી</div>
+          </div>`;
+      }
+      return;
+    }
+
+    const nearestId = (ui.gpsActive && list[0] && distMap[list[0].id] !== undefined) ? list[0].id : null;
+
+    container.innerHTML = list.map(function (cust) {
+      const routeNum = ordered.findIndex(function (x) { return x.id === cust.id; }) + 1;
+      const pause = getActivePause(cust, dateStr);
+      const overrideKey = `${dateStr}_${cust.id}`;
+      const entry = getShiftEntry(dateStr, cust.id, shift);
+      const isOverridden = Boolean(ui.pauseOverrides[overrideKey]) || (entry && entry.status === 'delivered');
+      const phoneClean = (cust.phone || '').replace(/\D/g, '');
+      const callHtml = phoneClean.length >= 10
+        ? `<a href="tel:${phoneClean}" class="call-btn" title="ફોન કરો">📞</a>`
+        : '';
+
+      const distMeters = distMap[cust.id];
+      const distBadgeHtml = distMeters !== undefined
+        ? `<span class="gps-inline-dist">📍 ${distMeters < 1000 ? `${distMeters} m` : `${(distMeters / 1000).toFixed(1)} km`}</span>`
+        : '';
+      const nearestCardClass = cust.id === nearestId ? 'gps-nearest-card' : '';
+
+      if (pause && !isOverridden) {
+        return `
+          <div class="card card-paused ${nearestCardClass}">
+            <div class="cust-header">
+              <div>
+                <div class="cust-title-row">
+                  <span class="route-badge">#${routeNum}</span>
+                  <h3 class="cust-name">${escapeHtml(cust.name)}</h3>
+                  ${distBadgeHtml}
+                </div>
+                <p class="cust-meta">📍 ${escapeHtml(cust.address || 'સોસાયટી નથી')}</p>
+              </div>
+              <div class="cust-right-tools">
+                ${callHtml}
+                <span class="badge badge-paused">🏖️ રજા પર</span>
+              </div>
+            </div>
+            <div class="pause-banner">
+              <span>રજા: ${formatShortDate(pause.start)} થી ${formatShortDate(pause.end)}</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm btn-outline" data-action="override-pause" data-id="${cust.id}">આજે આપવું છે</button>
+                <button type="button" class="btn btn-sm btn-amber" data-action="open-pause" data-id="${cust.id}">રજા બદલો</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      const eff = getEffectiveShiftQuantities(cust, dateStr, shift);
+      const showCow = cust.milkType === 'cow' || cust.milkType === 'both' || eff.cow > 0;
+      const showBuf = cust.milkType === 'buffalo' || cust.milkType === 'both' || eff.buffalo > 0;
+
+      const defaultParts = [];
+      if (showCow) defaultParts.push(`ગાય ${formatNum(eff.cow)} લિ.`);
+      if (showBuf) defaultParts.push(`ભેંસ ${formatNum(eff.buffalo)} લિ.`);
+
+      const cowControlHtml = showCow ? `
+        <div class="qty-box">
+          <span class="qty-box-title" style="color:var(--cow-text);">🐄 ગાય</span>
+          <div class="qty-stepper">
+            <button type="button" class="step-btn" data-action="adj-qty" data-milk="cow" data-delta="-0.5" data-id="${cust.id}">-</button>
+            <span class="qty-val">${formatNum(eff.cow)}</span>
+            <button type="button" class="step-btn" data-action="adj-qty" data-milk="cow" data-delta="0.5" data-id="${cust.id}">+</button>
+          </div>
+        </div>` : '';
+
+      const bufControlHtml = showBuf ? `
+        <div class="qty-box">
+          <span class="qty-box-title" style="color:var(--buf-text);">🐃 ભેંસ</span>
+          <div class="qty-stepper">
+            <button type="button" class="step-btn" data-action="adj-qty" data-milk="buffalo" data-delta="-0.5" data-id="${cust.id}">-</button>
+            <span class="qty-val">${formatNum(eff.buffalo)}</span>
+            <button type="button" class="step-btn" data-action="adj-qty" data-milk="buffalo" data-delta="0.5" data-id="${cust.id}">+</button>
+          </div>
+        </div>` : '';
+
+      const gridClass = (showCow && showBuf) ? 'qty-controls-grid' : 'qty-controls-grid single-col';
+
+      return `
+        <div class="card ${nearestCardClass}">
+          <div class="cust-header">
+            <div>
+              <div class="cust-title-row">
+                <span class="route-badge">#${routeNum}</span>
+                <h3 class="cust-name">${escapeHtml(cust.name)}</h3>
+                ${distBadgeHtml}
+              </div>
+              <p class="cust-meta">📍 ${escapeHtml(cust.address || 'સોસાયટી નથી')}</p>
+              <p class="cust-meta" style="margin-top:2px; font-weight:700; color:var(--primary-dark);">
+                ${shiftText} માપ: ${defaultParts.join(' | ')}
+              </p>
+            </div>
+            <div class="cust-right-tools">
+              ${callHtml}
+              ${milkTypeBadgeHtml(cust.milkType)}
+            </div>
+          </div>
+          <div class="${gridClass}">
+            ${cowControlHtml}
+            ${bufControlHtml}
+          </div>
+          <div class="delivery-status-row">
+            <button type="button" class="status-btn ${eff.status === 'delivered' ? 'delivered-active' : ''}" data-action="mark-delivered" data-id="${cust.id}">✓ આપ્યું</button>
+            <button type="button" class="status-btn ${eff.status === 'absent' ? 'absent-active' : ''}" data-action="mark-absent" data-id="${cust.id}">✗ નથી લીધું</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  /* =====================================================================
+     TAB 2 RENDER: CUSTOMERS MANAGEMENT
+     ===================================================================== */
+  function renderCustomersTab() {
+    if (ui.custSociety !== 'ALL' && !getUniqueSocieties().includes(ui.custSociety)) {
+      ui.custSociety = 'ALL';
+    }
+    document.getElementById('custSocietyPills').innerHTML = renderSocietyPillsHtml(ui.custSociety);
+
+    const ordered = getOrderedCustomers();
+    const q = ui.custSearch.trim().toLowerCase();
+    const list = ordered.filter(function (c) {
+      const matchSoc = ui.custSociety === 'ALL' || (c.address || '').trim() === ui.custSociety;
+      const matchQ = !q || c.name.toLowerCase().includes(q) || (c.phone || '').includes(q) || (c.address || '').toLowerCase().includes(q);
+      return matchSoc && matchQ;
+    });
+
+    const container = document.getElementById('manageCustomerList');
+    if (list.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div style="font-size:2rem; margin-bottom:6px;">👥</div>
+          <div style="font-weight:800;">કોઈ ગ્રાહક મળ્યા નથી</div>
+          <div style="font-size:0.78rem; margin:4px 0 12px;">ઉપર "+ નવો ગ્રાહક" દબાવીને તમારા ગ્રાહકો ઉમેરો.</div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(function (cust) {
+      const idx = ordered.findIndex(function (x) { return x.id === cust.id; });
+      const phoneClean = (cust.phone || '').replace(/\D/g, '');
+      const hasGps = typeof cust.gpsLat === 'number' && typeof cust.gpsLng === 'number';
+      const activePause = getActivePause(cust, getTodayStr());
+
+      const rateParts = [];
+      if (cust.milkType === 'cow' || cust.milkType === 'both') {
+        rateParts.push(`🐄 સ:${formatNum(cust.morningCow)} સાં:${formatNum(cust.eveningCow)} (₹${getCustomerCowRate(cust)})`);
+      }
+      if (cust.milkType === 'buffalo' || cust.milkType === 'both') {
+        rateParts.push(`🐃 સ:${formatNum(cust.morningBuffalo)} સાં:${formatNum(cust.eveningBuffalo)} (₹${getCustomerBufRate(cust)})`);
+      }
+
+      return `
+        <div class="card">
+          <div class="cust-header">
+            <div>
+              <div class="cust-title-row">
+                <span class="route-badge">#${idx + 1}</span>
+                <h3 class="cust-name">${escapeHtml(cust.name)}</h3>
+                ${activePause ? '<span class="badge badge-paused">🏖️ રજા</span>' : ''}
+              </div>
+              <p class="cust-meta">📍 ${escapeHtml(cust.address || 'સોસાયટી નથી')} ${cust.phone ? `• 📱 ${escapeHtml(cust.phone)}` : ''}</p>
+              <p class="cust-meta" style="margin-top:3px; font-weight:700; color:var(--text);">
+                ${rateParts.join(' | ')}
+              </p>
+            </div>
+            <div class="cust-right-tools">
+              ${phoneClean.length >= 10 ? `<a href="tel:${phoneClean}" class="call-btn" title="ફોન કરો">📞</a>` : ''}
+              ${milkTypeBadgeHtml(cust.milkType)}
+            </div>
+          </div>
+
+          <div class="cust-manage-actions">
+            <div class="order-btns">
+              <button type="button" class="order-btn" data-action="move-up" data-id="${cust.id}" ${idx === 0 ? 'disabled' : ''} title="ક્રમ ઉપર કરો">⬆️</button>
+              <button type="button" class="order-btn" data-action="move-down" data-id="${cust.id}" ${idx === ordered.length - 1 ? 'disabled' : ''} title="ક્રમ નીચે કરો">⬇️</button>
+            </div>
+            <button type="button" class="btn btn-sm ${hasGps ? 'btn-soft' : 'btn-outline'}" data-action="save-gps" data-id="${cust.id}">
+              ${hasGps ? '📍 લોકેશન સેવ ✓' : '📍 ઘરનું લોકેશન'}
+            </button>
+            <button type="button" class="btn btn-sm btn-amber" data-action="open-pause" data-id="${cust.id}">🏖️ રજા</button>
+            <button type="button" class="btn btn-sm btn-outline" data-action="edit-cust" data-id="${cust.id}">✏️ ફેરફાર</button>
+            <button type="button" class="btn btn-sm btn-danger" data-action="delete-cust" data-id="${cust.id}">🗑️</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  /* =====================================================================
+     TAB 3 RENDER: CALENDAR
+     ===================================================================== */
+  function renderCalendarTab() {
+    const sel = document.getElementById('calCustomerSelect');
+    const ordered = getOrderedCustomers();
+    if (ordered.length === 0) {
+      sel.innerHTML = '<option value="">પહેલા ગ્રાહક ઉમેરો</option>';
+      document.getElementById('calMonthLabel').textContent = formatMonthGujarati(ui.calMonth);
+      document.getElementById('calSummaryGrid').innerHTML = '';
+      document.getElementById('calendarGrid').innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:20px; color:var(--text-muted);">કોઈ ગ્રાહક નથી</div>';
+      return;
+    }
+
+    if (!ordered.some(function (c) { return c.id === ui.calCustomerId; })) {
+      ui.calCustomerId = ordered[0].id;
+    }
+
+    sel.innerHTML = ordered.map(function (c) {
+      return `<option value="${c.id}" ${c.id === ui.calCustomerId ? 'selected' : ''}>${escapeHtml(c.name)} (${escapeHtml(c.address || 'સોસાયટી નથી')})</option>`;
+    }).join('');
+
+    const cust = ordered.find(function (c) { return c.id === ui.calCustomerId; });
+    const monthKey = ui.calMonth;
+    document.getElementById('calMonthLabel').textContent = formatMonthGujarati(monthKey);
+
+    const daysCount = getDaysInMonth(monthKey);
+    let cowSum = 0;
+    let bufSum = 0;
+    let deliveredDays = 0;
+    let absentOrPausedDays = 0;
+
+    const dayCells = [];
+    for (let d = 1; d <= daysCount; d++) {
+      const dateStr = `${monthKey}-${String(d).padStart(2, '0')}`;
+      const info = getDaySummaryForCustomer(cust, dateStr);
+      cowSum += info.cow;
+      bufSum += info.buffalo;
+      if (info.status === 'delivered') deliveredDays++;
+      if (info.status === 'absent' || info.status === 'paused') absentOrPausedDays++;
+      dayCells.push({ day: d, dateStr: dateStr, info: info });
+    }
+
+    document.getElementById('calSummaryGrid').innerHTML = `
+      <div class="mini-stat">
+        <div class="mini-stat-val" style="color:var(--cow-text);">${formatNum(cowSum)} લિ.</div>
+        <div class="mini-stat-lbl">🐄 ગાય</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" style="color:var(--buf-text);">${formatNum(bufSum)} લિ.</div>
+        <div class="mini-stat-lbl">🐃 ભેંસ</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" style="color:var(--primary-dark);">${formatNum(cowSum + bufSum)} લિ.</div>
+        <div class="mini-stat-lbl">કુલ દૂધ</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val">${deliveredDays} / ${absentOrPausedDays}</div>
+        <div class="mini-stat-lbl">આપ્યું / બંધ</div>
+      </div>`;
+
+    const weekdays = ['રવિ', 'સોમ', 'મંગળ', 'બુધ', 'ગુરુ', 'શુક્ર', 'શનિ'];
+    const p = monthKey.split('-').map(Number);
+    const firstWeekday = new Date(p[0], p[1] - 1, 1).getDay();
+
+    let html = weekdays.map(function (w) {
+      return `<div class="cal-weekday">${w}</div>`;
+    }).join('');
+
+    for (let blank = 0; blank < firstWeekday; blank++) {
+      html += '<div class="cal-day empty"></div>';
+    }
+
+    dayCells.forEach(function (item) {
+      const st = item.info.status;
+      const cls = st === 'delivered' ? 'delivered' : (st === 'absent' ? 'absent' : (st === 'paused' ? 'paused' : ''));
+      const subText = st === 'delivered'
+        ? `${formatNum(item.info.total)}L`
+        : (st === 'paused' ? 'રજા' : (st === 'absent' ? '✗' : '-'));
+      html += `
+        <div class="cal-day ${cls}" data-cal-date="${item.dateStr}">
+          <span>${item.day}</span>
+          <span class="cal-day-liters">${subText}</span>
+        </div>`;
+    });
+
+    document.getElementById('calendarGrid').innerHTML = html;
+  }
+
+  /* =====================================================================
+     TAB 4 RENDER: BILLS & CASH-ONLY LEDGER (WITH CARRY-FORWARD BALANCE)
+     ===================================================================== */
+  function calculateCustomerMonthFinancials(cust, monthKey) {
+    const cowRate = getCustomerCowRate(cust);
+    const bufRate = getCustomerBufRate(cust);
+
+    // Current Month Milk & Bill
+    const daysCount = getDaysInMonth(monthKey);
+    let cowL = 0;
+    let bufL = 0;
+    const dailyRows = [];
+
+    for (let d = 1; d <= daysCount; d++) {
+      const dateStr = `${monthKey}-${String(d).padStart(2, '0')}`;
+      const info = getDaySummaryForCustomer(cust, dateStr);
+      if (info.total > 0) {
+        cowL += info.cow;
+        bufL += info.buffalo;
+        dailyRows.push({
+          date: dateStr,
+          day: d,
+          cow: info.cow,
+          buffalo: info.buffalo,
+          total: info.total
+        });
+      }
+    }
+
+    const currentBill = Math.round(cowL * cowRate + bufL * bufRate);
+
+    // Current Month Cash Paid
+    const monthPayments = (state.payments || []).filter(function (p) {
+      const pMonth = p.month || getMonthKey(p.date);
+      return p.customerId === cust.id && pMonth === monthKey;
+    });
+    const currentPaid = monthPayments.reduce(function (acc, p) { return acc + (Number(p.amount) || 0); }, 0);
+
+    // Previous Months Cumulative Carry-Forward Balance (< monthKey)
+    const prevMonthsSet = new Set();
+    Object.keys(state.entries || {}).forEach(function (dt) {
+      const mk = getMonthKey(dt);
+      if (mk < monthKey && state.entries[dt]?.[cust.id]) {
+        prevMonthsSet.add(mk);
+      }
+    });
+    (state.payments || []).forEach(function (p) {
+      const mk = p.month || getMonthKey(p.date);
+      if (p.customerId === cust.id && mk < monthKey) {
+        prevMonthsSet.add(mk);
+      }
+    });
+
+    let prevBalance = 0;
+    prevMonthsSet.forEach(function (pm) {
+      const pDays = getDaysInMonth(pm);
+      let pCow = 0;
+      let pBuf = 0;
+      for (let d = 1; d <= pDays; d++) {
+        const dt = `${pm}-${String(d).padStart(2, '0')}`;
+        const info = getDaySummaryForCustomer(cust, dt);
+        pCow += info.cow;
+        pBuf += info.buffalo;
+      }
+      const pBill = Math.round(pCow * cowRate + pBuf * bufRate);
+      const pPaid = (state.payments || []).filter(function (p) {
+        const pm2 = p.month || getMonthKey(p.date);
+        return p.customerId === cust.id && pm2 === pm;
+      }).reduce(function (acc, p) { return acc + (Number(p.amount) || 0); }, 0);
+      prevBalance += (pBill - pPaid);
+    });
+
+    const netDue = prevBalance + currentBill - currentPaid;
+
+    return {
+      cowL: cowL,
+      bufL: bufL,
+      cowRate: cowRate,
+      bufRate: bufRate,
+      currentBill: currentBill,
+      prevBalance: prevBalance,
+      currentPaid: currentPaid,
+      netDue: netDue,
+      dailyRows: dailyRows,
+      monthPayments: monthPayments
+    };
+  }
+
+  function renderBillsTab() {
+    const monthKey = ui.billMonth;
+    document.getElementById('billMonthLabel').textContent = formatMonthGujarati(monthKey);
+
+    const ordered = getOrderedCustomers();
+    let totalMonthBill = 0;
+    let totalMonthPaid = 0;
+    let totalNetDue = 0;
+
+    const cardData = ordered.map(function (cust) {
+      const fin = calculateCustomerMonthFinancials(cust, monthKey);
+      totalMonthBill += fin.currentBill;
+      totalMonthPaid += fin.currentPaid;
+      if (fin.netDue > 0) totalNetDue += fin.netDue;
+      return { cust: cust, fin: fin, sent: isBillSent(monthKey, cust.id) };
+    });
+
+    document.getElementById('billSummaryGrid').innerHTML = `
+      <div class="mini-stat">
+        <div class="mini-stat-val">${formatMoney(totalMonthBill)}</div>
+        <div class="mini-stat-lbl">આ મહિનાનું બિલ</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" style="color:var(--primary-dark);">${formatMoney(totalMonthPaid)}</div>
+        <div class="mini-stat-lbl">રોકડ જમા</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" style="color:var(--red-text);">${formatMoney(totalNetDue)}</div>
+        <div class="mini-stat-lbl">કુલ લેવાના બાકી</div>
+      </div>`;
+
+    // Today's Cash Collected
+    const today = getTodayStr();
+    const todayCash = (state.payments || [])
+      .filter(function (p) { return p.date === today; })
+      .reduce(function (acc, p) { return acc + (Number(p.amount) || 0); }, 0);
+    document.getElementById('todayCashCollectedVal').textContent = formatMoney(todayCash);
+
+    // Filter Pills
+    document.querySelectorAll('#billFilterPills .pill-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.billFilter === ui.billFilter);
+    });
+
+    const filtered = cardData.filter(function (item) {
+      if (ui.billFilter === 'DUE') return item.fin.netDue > 0;
+      if (ui.billFilter === 'UNSENT') return !item.sent && (item.fin.currentBill > 0 || item.fin.netDue > 0);
+      if (ui.billFilter === 'PAID') return item.fin.netDue <= 0 && (item.fin.currentBill > 0 || item.fin.currentPaid > 0);
+      return true;
+    });
+
+    const container = document.getElementById('billCustomerList');
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div style="font-size:2rem; margin-bottom:6px;">🧾</div>
+          <div style="font-weight:800;">આ ફિલ્ટરમાં કોઈ બિલ નથી</div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(function (item) {
+      const cust = item.cust;
+      const fin = item.fin;
+      const sentBadge = item.sent
+        ? '<span class="badge badge-sent">✓ મોકલાયું</span>'
+        : '<span class="badge" style="background:var(--surface-subtle); color:var(--text-muted);">મોકલવાનું બાકી</span>';
+
+      const prevLine = fin.prevBalance !== 0
+        ? `<div class="bill-line">
+            <span>${fin.prevBalance > 0 ? 'પાછળની બાકી (Previous Due)' : 'અગાઉ જમા (Advance)'}</span>
+            <span style="color:${fin.prevBalance > 0 ? 'var(--red-text)' : 'var(--primary-dark)'};">${formatMoney(Math.abs(fin.prevBalance))}</span>
+          </div>`
+        : '';
+
+      return `
+        <div class="card">
+          <div class="cust-header">
+            <div>
+              <h3 class="cust-name">${escapeHtml(cust.name)}</h3>
+              <p class="cust-meta">📍 ${escapeHtml(cust.address || 'સોસાયટી નથી')} ${cust.phone ? `• 📱 ${escapeHtml(cust.phone)}` : ''}</p>
+            </div>
+            ${sentBadge}
+          </div>
+
+          <div class="bill-breakdown">
+            ${fin.cowL > 0 ? `<div class="bill-line"><span>🐄 ગાય: ${formatNum(fin.cowL)} લિ. × ₹${fin.cowRate}</span><span>${formatMoney(Math.round(fin.cowL * fin.cowRate))}</span></div>` : ''}
+            ${fin.bufL > 0 ? `<div class="bill-line"><span>🐃 ભેંસ: ${formatNum(fin.bufL)} લિ. × ₹${fin.bufRate}</span><span>${formatMoney(Math.round(fin.bufL * fin.bufRate))}</span></div>` : ''}
+            <div class="bill-line"><span>આ મહિનાનું બિલ</span><span>${formatMoney(fin.currentBill)}</span></div>
+            ${prevLine}
+            <div class="bill-line"><span>આ મહિને રોકડ જમા</span><span style="color:var(--primary-dark);">- ${formatMoney(fin.currentPaid)}</span></div>
+            <div class="bill-line total">
+              <span>${fin.netDue >= 0 ? 'કુલ લેવાના બાકી' : 'વધારાના જમા'}</span>
+              <span style="color:${fin.netDue > 0 ? 'var(--red-text)' : 'var(--primary-dark)'};">${formatMoney(Math.abs(fin.netDue))}</span>
+            </div>
+          </div>
+
+          <div class="bill-actions">
+            <button type="button" class="btn btn-soft btn-sm" data-action="open-payment" data-id="${cust.id}">💵 રોકડ જમા</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" data-action="send-whatsapp" data-id="${cust.id}">💬 WhatsApp</button>
+            <button type="button" class="btn btn-indigo btn-sm" data-action="open-receipt" data-id="${cust.id}">🖼️ રસીદ ફોટો</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function buildWhatsAppBillMessage(cust, monthKey) {
+    const fin = calculateCustomerMonthFinancials(cust, monthKey);
+    const dairyName = state.settings.dairyName || 'દૂધ હિસાબ';
+    const lines = [];
+    lines.push(`*🥛 ${dairyName} - દૂધ બિલ*`);
+    lines.push(`*મહિનો:* ${formatMonthGujarati(monthKey)}`);
+    lines.push(`*ગ્રાહક:* ${cust.name}`);
+    lines.push(`------------------------`);
+
+    if (fin.dailyRows.length > 0) {
+      lines.push(`*તારીખવાર વિગત:*`);
+      fin.dailyRows.forEach(function (r) {
+        const parts = [];
+        if (r.cow > 0) parts.push(`ગાય ${formatNum(r.cow)}L`);
+        if (r.buffalo > 0) parts.push(`ભેંસ ${formatNum(r.buffalo)}L`);
+        lines.push(`• તા.${String(r.day).padStart(2, '0')}: ${parts.join(', ')}`);
+      });
+      lines.push(`------------------------`);
+    }
+
+    if (fin.cowL > 0) {
+      lines.push(`🐄 ગાય કુલ: ${formatNum(fin.cowL)} લિ. × ₹${fin.cowRate} = ${formatMoney(Math.round(fin.cowL * fin.cowRate))}`);
+    }
+    if (fin.bufL > 0) {
+      lines.push(`🐃 ભેંસ કુલ: ${formatNum(fin.bufL)} લિ. × ₹${fin.bufRate} = ${formatMoney(Math.round(fin.bufL * fin.bufRate))}`);
+    }
+    lines.push(`આ મહિનાનું બિલ: *${formatMoney(fin.currentBill)}*`);
+    if (fin.prevBalance !== 0) {
+      lines.push(`${fin.prevBalance > 0 ? 'પાછળની બાકી' : 'અગાઉ જમા'}: *${formatMoney(Math.abs(fin.prevBalance))}*`);
+    }
+    lines.push(`જમા રકમ: *${formatMoney(fin.currentPaid)}*`);
+    lines.push(`*કુલ લેવાના બાકી: ${formatMoney(Math.max(0, fin.netDue))}*`);
+    lines.push(`------------------------`);
+    lines.push(`📌 *ચુકવણી: ફક્ત રોકડ (Cash Only)*`);
+    lines.push(`આભાર! 🙏`);
+
+    return lines.join('\n');
+  }
+
+  function sendWhatsAppBill(cust) {
+    const monthKey = ui.billMonth;
+    setBillSent(monthKey, cust.id, true);
+    renderBillsTab();
+
+    const text = buildWhatsAppBillMessage(cust, monthKey);
+    const encoded = encodeURIComponent(text);
+    const digits = (cust.phone || '').replace(/\D/g, '');
+    const waPhone = digits.length === 10 ? `91${digits}` : (digits.length > 10 ? digits : '');
+    const url = waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    window.open(url, '_blank');
+  }
+
+  function generateDigitalReceiptPng(cust, monthKey) {
+    const fin = calculateCustomerMonthFinancials(cust, monthKey);
+    const dairyName = state.settings.dairyName || 'દૂધ હિસાબ';
+
+    const rowHeight = 28;
+    const rowsCount = Math.max(1, fin.dailyRows.length);
+    const canvasWidth = 680;
+    const canvasHeight = 430 + rowsCount * rowHeight + 170;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = canvasWidth;
+    canvas.height = canvasHeight;
+    const ctx = canvas.getContext('2d');
+
+    // White Background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    // Outer Border
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(12, 12, canvasWidth - 24, canvasHeight - 24);
+
+    // Emerald Header Banner
+    ctx.fillStyle = '#059669';
+    ctx.fillRect(14, 14, canvasWidth - 28, 105);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 30px "Noto Sans Gujarati", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`🥛 ${dairyName}`, canvasWidth / 2, 62);
+
+    ctx.font = '600 18px "Noto Sans Gujarati", sans-serif';
+    ctx.fillText(`દૂધ બિલ રસીદ • ${formatMonthGujarati(monthKey)}`, canvasWidth / 2, 96);
+
+    // Customer Info Box
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(28, 134, canvasWidth - 56, 86);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(28, 134, canvasWidth - 56, 86);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 21px "Noto Sans Gujarati", sans-serif';
+    ctx.fillText(`ગ્રાહક: ${cust.name}`, 44, 168);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 17px "Noto Sans Gujarati", sans-serif';
+    ctx.fillText(`વિસ્તાર: ${cust.address || '-'}   |   મોબાઈલ: ${cust.phone || '-'}`, 44, 200);
+
+    // Table Header
+    let y = 240;
+    ctx.fillStyle = '#047857';
+    ctx.fillRect(28, y, canvasWidth - 56, 36);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 16px "Noto Sans Gujarati", sans-serif';
+    ctx.fillText('તારીખ', 44, y + 24);
+    ctx.textAlign = 'right';
+    ctx.fillText('ગાય (લિ.)', 340, y + 24);
+    ctx.fillText('ભેંસ (લિ.)', 490, y + 24);
+    ctx.fillText('કુલ (લિ.)', canvasWidth - 44, y + 24);
+
+    y += 36;
+    if (fin.dailyRows.length === 0) {
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      ctx.font = '600 16px "Noto Sans Gujarati", sans-serif';
+      ctx.fillText('આ મહિનામાં કોઈ દૂધ એન્ટ્રી નથી', canvasWidth / 2, y + 22);
+      y += rowHeight;
+    } else {
+      fin.dailyRows.forEach(function (r, i) {
+        if (i % 2 === 1) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(28, y, canvasWidth - 56, rowHeight);
+        }
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '600 15px "Noto Sans Gujarati", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(formatShortDate(r.date), 44, y + 20);
+        ctx.textAlign = 'right';
+        ctx.fillText(r.cow > 0 ? formatNum(r.cow) : '-', 340, y + 20);
+        ctx.fillText(r.buffalo > 0 ? formatNum(r.buffalo) : '-', 490, y + 20);
+        ctx.fillText(formatNum(r.total), canvasWidth - 44, y + 20);
+        y += rowHeight;
+      });
+    }
+
+    // Totals Summary Section
+    y += 14;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(28, y);
+    ctx.lineTo(canvasWidth - 28, y);
+    ctx.stroke();
+    y += 28;
+
+    ctx.font = '700 17px "Noto Sans Gujarati", sans-serif';
+    ctx.fillStyle = '#334155';
+    if (fin.cowL > 0) {
+      ctx.textAlign = 'left';
+      ctx.fillText(`🐄 ગાય કુલ: ${formatNum(fin.cowL)} લિ. × ₹${fin.cowRate}`, 40, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(formatMoney(Math.round(fin.cowL * fin.cowRate)), canvasWidth - 40, y);
+      y += 28;
+    }
+    if (fin.bufL > 0) {
+      ctx.textAlign = 'left';
+      ctx.fillText(`🐃 ભેંસ કુલ: ${formatNum(fin.bufL)} લિ. × ₹${fin.bufRate}`, 40, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(formatMoney(Math.round(fin.bufL * fin.bufRate)), canvasWidth - 40, y);
+      y += 28;
+    }
+
+    ctx.textAlign = 'left';
+    ctx.fillText('આ મહિનાનું બિલ:', 40, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(formatMoney(fin.currentBill), canvasWidth - 40, y);
+    y += 28;
+
+    if (fin.prevBalance !== 0) {
+      ctx.textAlign = 'left';
+      ctx.fillText(fin.prevBalance > 0 ? 'પાછળની બાકી:' : 'અગાઉ જમા:', 40, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(formatMoney(Math.abs(fin.prevBalance)), canvasWidth - 40, y);
+      y += 28;
+    }
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#047857';
+    ctx.fillText('જમા રકમ:', 40, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(`- ${formatMoney(fin.currentPaid)}`, canvasWidth - 40, y);
+    y += 18;
+
+    // Net Payable Box
+    ctx.fillStyle = '#ecfdf5';
+    ctx.fillRect(28, y, canvasWidth - 56, 52);
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, y, canvasWidth - 56, 52);
+
+    ctx.fillStyle = '#065f46';
+    ctx.font = 'bold 22px "Noto Sans Gujarati", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('કુલ લેવાના બાકી:', 44, y + 34);
+    ctx.textAlign = 'right';
+    ctx.fillText(formatMoney(Math.max(0, fin.netDue)), canvasWidth - 44, y + 34);
+
+    // Cash Only Footer Stamp
+    y += 82;
+    ctx.fillStyle = '#b45309';
+    ctx.font = 'bold 17px "Noto Sans Gujarati", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('📌 ચુકવણી: ફક્ત રોકડ (Cash Only) • આભાર!', canvasWidth / 2, y);
+
+    ui.currentReceiptDataUrl = canvas.toDataURL('image/png');
+    ui.currentReceiptFilename = `${cust.name.replace(/\s+/g, '_')}_${monthKey}_bill.png`;
+    document.getElementById('receiptPreviewImg').src = ui.currentReceiptDataUrl;
+    openModal('modalReceipt');
+  }
+
+  /* =====================================================================
+     TAB 5 RENDER: REPORTS (DAILY & MONTHLY + MONTH-OVER-MONTH)
+     ===================================================================== */
+  function renderReportsTab() {
+    document.getElementById('btnRepSubDaily').classList.toggle('active', ui.repSubTab === 'daily');
+    document.getElementById('btnRepSubMonthly').classList.toggle('active', ui.repSubTab === 'monthly');
+    document.getElementById('repDailySection').style.display = ui.repSubTab === 'daily' ? 'block' : 'none';
+    document.getElementById('repMonthlySection').style.display = ui.repSubTab === 'monthly' ? 'block' : 'none';
+
+    if (ui.repSubTab === 'daily') {
+      renderDailyReportView();
+    } else {
+      renderMonthlyReportView();
+    }
+  }
+
+  function calculateDayStats(dateStr) {
+    let mCowL = 0, mCowRs = 0, mBufL = 0, mBufRs = 0;
+    let eCowL = 0, eCowRs = 0, eBufL = 0, eBufRs = 0;
+
+    state.customers.forEach(function (cust) {
+      const cRate = getCustomerCowRate(cust);
+      const bRate = getCustomerBufRate(cust);
+      const mRec = getShiftEntry(dateStr, cust.id, 'morning');
+      const eRec = getShiftEntry(dateStr, cust.id, 'evening');
+
+      if (mRec && mRec.status === 'delivered') {
+        const c = Number(mRec.cow) || 0;
+        const b = Number(mRec.buffalo) || 0;
+        mCowL += c; mCowRs += c * cRate;
+        mBufL += b; mBufRs += b * bRate;
+      }
+      if (eRec && eRec.status === 'delivered') {
+        const c = Number(eRec.cow) || 0;
+        const b = Number(eRec.buffalo) || 0;
+        eCowL += c; eCowRs += c * cRate;
+        eBufL += b; eBufRs += b * bRate;
+      }
+    });
+
+    const totalCowL = mCowL + eCowL;
+    const totalBufL = mBufL + eBufL;
+    const totalL = totalCowL + totalBufL;
+    const totalRs = Math.round(mCowRs + mBufRs + eCowRs + eBufRs);
+
+    return {
+      mCowL: mCowL, mCowRs: Math.round(mCowRs),
+      mBufL: mBufL, mBufRs: Math.round(mBufRs),
+      eCowL: eCowL, eCowRs: Math.round(eCowRs),
+      eBufL: eBufL, eBufRs: Math.round(eBufRs),
+      totalCowL: totalCowL, totalCowRs: Math.round(mCowRs + eCowRs),
+      totalBufL: totalBufL, totalBufRs: Math.round(mBufRs + eBufRs),
+      totalL: totalL,
+      totalRs: totalRs
+    };
+  }
+
+  function renderDailyReportView() {
+    const dateStr = ui.repDate;
+    document.getElementById('repDateInput').value = dateStr;
+    const st = calculateDayStats(dateStr);
+
+    const summaryText = [
+      `*🥛 ${state.settings.dairyName || 'દૂધ હિસાબ'} - દૈનિક રિપોર્ટ*`,
+      `તારીખ: ${formatShortDate(dateStr)}`,
+      `☀️ સવાર: ગાય ${formatNum(st.mCowL)}L (${formatMoney(st.mCowRs)}) | ભેંસ ${formatNum(st.mBufL)}L (${formatMoney(st.mBufRs)})`,
+      `🌙 સાંજ: ગાય ${formatNum(st.eCowL)}L (${formatMoney(st.eCowRs)}) | ભેંસ ${formatNum(st.eBufL)}L (${formatMoney(st.eBufRs)})`,
+      `*કુલ દૂધ: ${formatNum(st.totalL)} લિ. | કુલ આવક: ${formatMoney(st.totalRs)}*`
+    ].join('\n');
+
+    document.getElementById('repDailyContent').innerHTML = `
+      <div class="bill-summary-grid">
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color:var(--cow-text);">${formatNum(st.totalCowL)} લિ.</div>
+          <div class="mini-stat-lbl">🐄 કુલ ગાય</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color:var(--buf-text);">${formatNum(st.totalBufL)} લિ.</div>
+          <div class="mini-stat-lbl">🐃 કુલ ભેંસ</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color:var(--primary-dark);">${formatMoney(st.totalRs)}</div>
+          <div class="mini-stat-lbl">કુલ આવક (${formatNum(st.totalL)}L)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">સવાર અને સાંજનો વિગતવાર હિસાબ</div>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>સમય</th>
+              <th class="num">🐄 ગાય (લિ.)</th>
+              <th class="num">🐃 ભેંસ (લિ.)</th>
+              <th class="num">કુલ ₹</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>☀️ સવાર</td>
+              <td class="num">${formatNum(st.mCowL)}</td>
+              <td class="num">${formatNum(st.mBufL)}</td>
+              <td class="num">${formatMoney(st.mCowRs + st.mBufRs)}</td>
+            </tr>
+            <tr>
+              <td>🌙 સાંજ</td>
+              <td class="num">${formatNum(st.eCowL)}</td>
+              <td class="num">${formatNum(st.eBufL)}</td>
+              <td class="num">${formatMoney(st.eCowRs + st.eBufRs)}</td>
+            </tr>
+            <tr style="background:var(--primary-soft);">
+              <td><strong>કુલ ટોટલ</strong></td>
+              <td class="num"><strong>${formatNum(st.totalCowL)}</strong></td>
+              <td class="num"><strong>${formatNum(st.totalBufL)}</strong></td>
+              <td class="num"><strong>${formatMoney(st.totalRs)}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-grid-2">
+        <button type="button" class="btn btn-whatsapp" id="btnShareDailyRep">💬 WhatsApp પર મોકલો</button>
+        <button type="button" class="btn btn-outline" id="btnCopyDailyRep">📋 કોપી કરો</button>
+      </div>`;
+
+    document.getElementById('btnShareDailyRep').addEventListener('click', function () {
+      window.open(`https://wa.me/?text=${encodeURIComponent(summaryText)}`, '_blank');
+    });
+    document.getElementById('btnCopyDailyRep').addEventListener('click', function () {
+      copyTextToClipboard(summaryText);
+    });
+  }
+
+  function calculateMonthAggregate(monthKey) {
+    const daysCount = getDaysInMonth(monthKey);
+    let mCowL = 0, mCowRs = 0, mBufL = 0, mBufRs = 0;
+    let eCowL = 0, eCowRs = 0, eBufL = 0, eBufRs = 0;
+    const dailyBreakdown = [];
+
+    for (let d = 1; d <= daysCount; d++) {
+      const dateStr = `${monthKey}-${String(d).padStart(2, '0')}`;
+      const st = calculateDayStats(dateStr);
+      mCowL += st.mCowL; mCowRs += st.mCowRs;
+      mBufL += st.mBufL; mBufRs += st.mBufRs;
+      eCowL += st.eCowL; eCowRs += st.eCowRs;
+      eBufL += st.eBufL; eBufRs += st.eBufRs;
+      if (st.totalL > 0) {
+        dailyBreakdown.push({ dateStr: dateStr, day: d, cowL: st.totalCowL, bufL: st.totalBufL, totalL: st.totalL, totalRs: st.totalRs });
+      }
+    }
+
+    const totalCowL = mCowL + eCowL;
+    const totalBufL = mBufL + eBufL;
+    const totalL = totalCowL + totalBufL;
+    const totalRs = Math.round(mCowRs + mBufRs + eCowRs + eBufRs);
+
+    const paidRs = (state.payments || []).filter(function (p) {
+      return (p.month || getMonthKey(p.date)) === monthKey;
+    }).reduce(function (acc, p) { return acc + (Number(p.amount) || 0); }, 0);
+
+    return {
+      mCowL: mCowL, mCowRs: Math.round(mCowRs),
+      mBufL: mBufL, mBufRs: Math.round(mBufRs),
+      eCowL: eCowL, eCowRs: Math.round(eCowRs),
+      eBufL: eBufL, eBufRs: Math.round(eBufRs),
+      totalCowL: totalCowL, totalCowRs: Math.round(mCowRs + eCowRs),
+      totalBufL: totalBufL, totalBufRs: Math.round(mBufRs + eBufRs),
+      totalL: totalL,
+      totalRs: totalRs,
+      paidRs: paidRs,
+      pendingRs: Math.max(0, totalRs - paidRs),
+      dailyBreakdown: dailyBreakdown
+    };
+  }
+
+  function formatDeltaBadge(curr, prev) {
+    if (prev <= 0 && curr <= 0) return '<span class="mom-delta flat">0%</span>';
+    if (prev <= 0 && curr > 0) return '<span class="mom-delta up">+100% ▲</span>';
+    const pct = Math.round(((curr - prev) / prev) * 100);
+    if (pct > 0) return `<span class="mom-delta up">+${pct}% ▲</span>`;
+    if (pct < 0) return `<span class="mom-delta down">${pct}% ▼</span>`;
+    return '<span class="mom-delta flat">0%</span>';
+  }
+
+  function renderMonthlyReportView() {
+    const monthKey = ui.repMonth;
+    document.getElementById('repMonthLabel').textContent = formatMonthGujarati(monthKey);
+
+    const cur = calculateMonthAggregate(monthKey);
+    const prevKey = shiftMonthKey(monthKey, -1);
+    const prev = calculateMonthAggregate(prevKey);
+
+    const cowPct = cur.totalL > 0 ? Math.round((cur.totalCowL / cur.totalL) * 100) : 50;
+    const bufPct = cur.totalL > 0 ? 100 - cowPct : 50;
+
+    const monthlyText = [
+      `*📊 ${state.settings.dairyName || 'દૂધ હિસાબ'} - માસિક રિપોર્ટ*`,
+      `મહિનો: ${formatMonthGujarati(monthKey)}`,
+      `🐄 ગાય કુલ: ${formatNum(cur.totalCowL)} લિ. (${formatMoney(cur.totalCowRs)})`,
+      `🐃 ભેંસ કુલ: ${formatNum(cur.totalBufL)} લિ. (${formatMoney(cur.totalBufRs)})`,
+      `*કુલ દૂધ: ${formatNum(cur.totalL)} લિ. | કુલ આવક: ${formatMoney(cur.totalRs)}*`,
+      `રોકડ જમા: ${formatMoney(cur.paidRs)} | બાકી: ${formatMoney(cur.pendingRs)}`
+    ].join('\n');
+
+    document.getElementById('repMonthlyContent').innerHTML = `
+      <div class="cal-summary-grid">
+        <div class="mini-stat">
+          <div class="mini-stat-val">${formatNum(cur.totalL)} લિ.</div>
+          <div class="mini-stat-lbl">કુલ દૂધ</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val">${formatMoney(cur.totalRs)}</div>
+          <div class="mini-stat-lbl">કુલ બિલ</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color:var(--primary-dark);">${formatMoney(cur.paidRs)}</div>
+          <div class="mini-stat-lbl">રોકડ જમા</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color:var(--red-text);">${formatMoney(cur.pendingRs)}</div>
+          <div class="mini-stat-lbl">બાકી</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🐄 ગાય vs 🐃 ભેંસ & સવાર-સાંજ હિસાબ</div>
+        <div class="prop-bar-wrap">
+          <div class="prop-bar-labels">
+            <span style="color:var(--cow-text);">🐄 ગાય ${cowPct}% (${formatNum(cur.totalCowL)}L)</span>
+            <span style="color:var(--buf-text);">🐃 ભેંસ ${bufPct}% (${formatNum(cur.totalBufL)}L)</span>
+          </div>
+          <div class="prop-bar">
+            <div class="prop-bar-cow" style="width:${cowPct}%;"></div>
+          </div>
+        </div>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>પ્રકાર</th>
+              <th class="num">☀️ સવાર</th>
+              <th class="num">🌙 સાંજ</th>
+              <th class="num">કુલ લિ.</th>
+              <th class="num">કુલ ₹</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>🐄 ગાય</td>
+              <td class="num">${formatNum(cur.mCowL)}</td>
+              <td class="num">${formatNum(cur.eCowL)}</td>
+              <td class="num">${formatNum(cur.totalCowL)}</td>
+              <td class="num">${formatMoney(cur.totalCowRs)}</td>
+            </tr>
+            <tr>
+              <td>🐃 ભેંસ</td>
+              <td class="num">${formatNum(cur.mBufL)}</td>
+              <td class="num">${formatNum(cur.eBufL)}</td>
+              <td class="num">${formatNum(cur.totalBufL)}</td>
+              <td class="num">${formatMoney(cur.totalBufRs)}</td>
+            </tr>
+            <tr style="background:var(--primary-soft);">
+              <td><strong>ટોટલ</strong></td>
+              <td class="num"><strong>${formatNum(cur.mCowL + cur.mBufL)}</strong></td>
+              <td class="num"><strong>${formatNum(cur.eCowL + cur.eBufL)}</strong></td>
+              <td class="num"><strong>${formatNum(cur.totalL)}</strong></td>
+              <td class="num"><strong>${formatMoney(cur.totalRs)}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="section-title">📈 ગયા મહિના સાથે સરખામણી (${prevKey})</div>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>વિગત</th>
+              <th class="num">ગયો મહિનો</th>
+              <th class="num">આ મહિનો</th>
+              <th class="num">ફેરફાર</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>🐄 ગાય (લિ.)</td>
+              <td class="num">${formatNum(prev.totalCowL)}</td>
+              <td class="num">${formatNum(cur.totalCowL)}</td>
+              <td class="num">${formatDeltaBadge(cur.totalCowL, prev.totalCowL)}</td>
+            </tr>
+            <tr>
+              <td>🐃 ભેંસ (લિ.)</td>
+              <td class="num">${formatNum(prev.totalBufL)}</td>
+              <td class="num">${formatNum(cur.totalBufL)}</td>
+              <td class="num">${formatDeltaBadge(cur.totalBufL, prev.totalBufL)}</td>
+            </tr>
+            <tr>
+              <td>🥛 કુલ દૂધ (લિ.)</td>
+              <td class="num">${formatNum(prev.totalL)}</td>
+              <td class="num">${formatNum(cur.totalL)}</td>
+              <td class="num">${formatDeltaBadge(cur.totalL, prev.totalL)}</td>
+            </tr>
+            <tr>
+              <td>💰 કુલ આવક (₹)</td>
+              <td class="num">${formatMoney(prev.totalRs)}</td>
+              <td class="num">${formatMoney(cur.totalRs)}</td>
+              <td class="num">${formatDeltaBadge(cur.totalRs, prev.totalRs)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="section-title">📅 તારીખવાર દૈનિક હિસાબ</div>
+        ${cur.dailyBreakdown.length === 0
+          ? '<p style="font-size:0.8rem; color:var(--text-muted); margin:0;">આ મહિનામાં હજુ કોઈ દૂધ એન્ટ્રી નથી.</p>'
+          : `<div style="max-height:240px; overflow-y:auto;">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>તારીખ</th>
+                    <th class="num">🐄 ગાય</th>
+                    <th class="num">🐃 ભેંસ</th>
+                    <th class="num">કુલ ₹</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${cur.dailyBreakdown.map(function (r) {
+                    return `<tr>
+                      <td>${formatShortDate(r.dateStr)}</td>
+                      <td class="num">${formatNum(r.cowL)}</td>
+                      <td class="num">${formatNum(r.bufL)}</td>
+                      <td class="num">${formatMoney(r.totalRs)}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>`}
+      </div>
+
+      <div class="form-grid-2">
+        <button type="button" class="btn btn-whatsapp" id="btnShareMonthlyRep">💬 WhatsApp પર મોકલો</button>
+        <button type="button" class="btn btn-outline" id="btnCopyMonthlyRep">📋 કોપી કરો</button>
+      </div>`;
+
+    document.getElementById('btnShareMonthlyRep').addEventListener('click', function () {
+      window.open(`https://wa.me/?text=${encodeURIComponent(monthlyText)}`, '_blank');
+    });
+    document.getElementById('btnCopyMonthlyRep').addEventListener('click', function () {
+      copyTextToClipboard(monthlyText);
+    });
+  }
+
+  /* =====================================================================
+     MODAL OPENERS & FORM HANDLERS
+     ===================================================================== */
+  function updateMilkTypeFormVisibility() {
+    const t = document.getElementById('custMilkType').value;
+    document.getElementById('cowQtyInputsWrap').style.display = (t === 'cow' || t === 'both') ? 'block' : 'none';
+    document.getElementById('bufQtyInputsWrap').style.display = (t === 'buffalo' || t === 'both') ? 'block' : 'none';
+  }
+
+  function openCustomerModal(cust) {
+    document.getElementById('modalCustomerTitle').textContent = cust ? 'ગ્રાહકની વિગત સુધારો' : 'નવો ગ્રાહક ઉમેરો';
+    document.getElementById('custEditId').value = cust ? cust.id : '';
+    document.getElementById('custName').value = cust ? cust.name : '';
+    document.getElementById('custPhone').value = cust ? (cust.phone || '') : '';
+    document.getElementById('custAddress').value = cust ? (cust.address || '') : '';
+    document.getElementById('custMilkType').value = cust ? cust.milkType : 'buffalo';
+    document.getElementById('custMorningCow').value = cust ? (cust.morningCow || 0) : 1;
+    document.getElementById('custEveningCow').value = cust ? (cust.eveningCow || 0) : 0;
+    document.getElementById('custMorningBuf').value = cust ? (cust.morningBuffalo || 0) : 1;
+    document.getElementById('custEveningBuf').value = cust ? (cust.eveningBuffalo || 0) : 0;
+    document.getElementById('custCustomCowRate').value = (cust && cust.customCowRate) ? cust.customCowRate : '';
+    document.getElementById('custCustomBufRate').value = (cust && cust.customBuffaloRate) ? cust.customBuffaloRate : '';
+    updateMilkTypeFormVisibility();
+    openModal('modalCustomer');
+  }
+
+  function openPauseModal(cust) {
+    document.getElementById('pauseModalTitle').textContent = `🏖️ રજા: ${cust.name}`;
+    document.getElementById('pauseCustId').value = cust.id;
+    document.getElementById('pauseStartDate').value = ui.dailyDate || getTodayStr();
+    document.getElementById('pauseEndDate').value = addDays(ui.dailyDate || getTodayStr(), 2);
+    renderPauseActiveList(cust);
+    openModal('modalPause');
+  }
+
+  function renderPauseActiveList(cust) {
+    const wrap = document.getElementById('pauseActiveList');
+    const pauses = Array.isArray(cust.pauses) ? cust.pauses : [];
+    if (pauses.length === 0) {
+      wrap.innerHTML = '<p style="font-size:0.78rem; color:var(--text-muted); margin:0;">હાલ કોઈ રજા સેટ નથી.</p>';
+      return;
+    }
+    wrap.innerHTML = pauses.map(function (p, idx) {
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 9px; background:var(--amber-bg); border:1px solid var(--amber-border); border-radius:10px; margin-bottom:6px; font-size:0.78rem; font-weight:700;">
+          <span>${formatShortDate(p.start)} થી ${formatShortDate(p.end)}</span>
+          <button type="button" class="btn btn-sm btn-danger" data-del-pause="${idx}">કાઢો</button>
+        </div>`;
+    }).join('');
+  }
+
+  function openDayEditModal(cust, dateStr) {
+    document.getElementById('dayEditTitle').textContent = `${cust.name} • ${formatShortDate(dateStr)}`;
+    document.getElementById('dayEditCustId').value = cust.id;
+    document.getElementById('dayEditDate').value = dateStr;
+
+    const mRec = getShiftEntry(dateStr, cust.id, 'morning');
+    const eRec = getShiftEntry(dateStr, cust.id, 'evening');
+    const mDef = getDefaultShiftQuantities(cust, 'morning');
+    const eDef = getDefaultShiftQuantities(cust, 'evening');
+
+    document.getElementById('dayEditMornCow').value = mRec ? (mRec.cow || 0) : mDef.cow;
+    document.getElementById('dayEditMornBuf').value = mRec ? (mRec.buffalo || 0) : mDef.buffalo;
+    document.getElementById('dayEditMornStatus').value = mRec ? mRec.status : 'none';
+
+    document.getElementById('dayEditEveCow').value = eRec ? (eRec.cow || 0) : eDef.cow;
+    document.getElementById('dayEditEveBuf').value = eRec ? (eRec.buffalo || 0) : eDef.buffalo;
+    document.getElementById('dayEditEveStatus').value = eRec ? eRec.status : 'none';
+
+    openModal('modalDayEdit');
+  }
+
+  function openPaymentModal(cust) {
+    document.getElementById('paymentModalTitle').textContent = `💵 રોકડ જમા: ${cust.name}`;
+    document.getElementById('payCustId').value = cust.id;
+    const fin = calculateCustomerMonthFinancials(cust, ui.billMonth);
+    document.getElementById('payAmount').value = fin.netDue > 0 ? fin.netDue : '';
+    document.getElementById('payDate').value = getTodayStr();
+    document.getElementById('payNote').value = '';
+    renderPaymentHistoryList(cust);
+    openModal('modalPayment');
+  }
+
+  function renderPaymentHistoryList(cust) {
+    const wrap = document.getElementById('paymentHistoryList');
+    const list = (state.payments || []).filter(function (p) {
+      return p.customerId === cust.id && (p.month || getMonthKey(p.date)) === ui.billMonth;
+    });
+    if (list.length === 0) {
+      wrap.innerHTML = '<p style="font-size:0.78rem; color:var(--text-muted); margin:0;">આ મહિનામાં હજુ કોઈ રોકડ જમા નથી.</p>';
+      return;
+    }
+    wrap.innerHTML = list.map(function (p) {
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 9px; background:var(--surface-subtle); border:1px solid var(--border); border-radius:10px; margin-bottom:6px; font-size:0.78rem; font-weight:700;">
+          <div>
+            <div style="color:var(--primary-dark);">${formatMoney(p.amount)} • ${formatShortDate(p.date)}</div>
+            ${p.note ? `<div style="font-size:0.7rem; color:var(--text-muted);">${escapeHtml(p.note)}</div>` : ''}
+          </div>
+          <button type="button" class="btn btn-sm btn-danger" data-del-pay="${p.id}">🗑️</button>
+        </div>`;
+    }).join('');
+  }
+
+  function openSettingsModal() {
+    document.getElementById('settingsVendorTitle').textContent = state.settings.dairyName || 'દૂધ હિસાબ';
+    document.getElementById('settingsVendorMobile').textContent = activeVendor ? `📱 ${activeVendor.mobile}` : '📱 -';
+    document.getElementById('settingsCloudMobileNote').textContent = activeVendor ? activeVendor.mobile : '-';
+
+    document.getElementById('setDairyName').value = state.settings.dairyName || 'દૂધ હિસાબ';
+    document.getElementById('setCowRate').value = state.settings.cowRate || 60;
+    document.getElementById('setBuffaloRate').value = state.settings.buffaloRate || 75;
+
+    const isPinOn = Boolean(state.settings.pinEnabled);
+    const badge = document.getElementById('pinStatusBadge');
+    badge.textContent = isPinOn ? 'ચાલુ છે ✓' : 'બંધ છે';
+    badge.style.background = isPinOn ? 'var(--primary-soft)' : 'var(--surface-subtle)';
+    badge.style.color = isPinOn ? 'var(--primary-dark)' : 'var(--text-muted)';
+
+    const toggleBtn = document.getElementById('btnTogglePinLock');
+    toggleBtn.textContent = isPinOn ? '🔓 સ્ક્રીન PIN લોક બંધ કરો' : '🔒 સ્ક્રીન PIN લોક ચાલુ કરો';
+    toggleBtn.className = isPinOn ? 'btn btn-danger btn-sm btn-block' : 'btn btn-primary btn-sm btn-block';
+
+    openModal('modalSettings');
+  }
+
+  /* =====================================================================
+     EVENT LISTENERS
+     ===================================================================== */
+  // Vendor Auth Form
+  document.getElementById('formVendorAuth').addEventListener('submit', handleVendorAuthSubmit);
+
+  // Header Actions
+  document.getElementById('btnToggleTheme').addEventListener('click', function () {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyTheme(isDark ? 'light' : 'dark');
+  });
+
+  document.getElementById('btnLockApp').addEventListener('click', showPinLockScreen);
+  document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+
+  // Bottom Navigation
+  document.querySelectorAll('.nav-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      ui.activeTab = btn.dataset.tab;
+      renderActiveTab();
+    });
+  });
+
+  // Modal Close Buttons & Backdrop Click
+  document.querySelectorAll('[data-close]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      closeModal(btn.dataset.close);
+    });
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+    bd.addEventListener('click', function (e) {
+      if (e.target === bd) bd.classList.remove('open');
+    });
+  });
+
+  document.getElementById('btnConfirmYes').addEventListener('click', function () {
+    closeModal('modalConfirm');
+    if (typeof confirmCallback === 'function') {
+      const fn = confirmCallback;
+      confirmCallback = null;
+      fn();
+    }
+  });
+
+  // TAB 1: Daily Delivery Events
+  document.getElementById('btnDailyPrevDate').addEventListener('click', function () { ui.dailyDate = addDays(ui.dailyDate, -1); renderDailyTab(); });
+  document.getElementById('btnDailyNextDate').addEventListener('click', function () { ui.dailyDate = addDays(ui.dailyDate, 1); renderDailyTab(); });
+  document.getElementById('btnDailyToday').addEventListener('click', function () { ui.dailyDate = getTodayStr(); renderDailyTab(); });
+  document.getElementById('dailyDateInput').addEventListener('change', function (e) {
+    if (e.target.value) { ui.dailyDate = e.target.value; renderDailyTab(); }
+  });
+
+  document.getElementById('btnShiftMorning').addEventListener('click', function () { ui.dailyShift = 'morning'; renderDailyTab(); });
+  document.getElementById('btnShiftEvening').addEventListener('click', function () { ui.dailyShift = 'evening'; renderDailyTab(); });
+
+  document.getElementById('btnToggleCanCard').addEventListener('click', function () {
+    ui.canCardExpanded = !ui.canCardExpanded;
+    renderDailyTab();
+  });
+
+  function handleCanStockInput() {
+    if (!state.canStock[ui.dailyDate]) state.canStock[ui.dailyDate] = {};
+    state.canStock[ui.dailyDate][ui.dailyShift] = {
+      cow: document.getElementById('inputCanCow').value,
+      buffalo: document.getElementById('inputCanBuffalo').value
+    };
+    saveState();
+    renderDailyTab();
+  }
+  document.getElementById('inputCanCow').addEventListener('input', handleCanStockInput);
+  document.getElementById('inputCanBuffalo').addEventListener('input', handleCanStockInput);
+
+  document.getElementById('absenceAlertContainer').addEventListener('click', function (e) {
+    if (e.target.closest('#btnToggleAbsenceAlert')) {
+      ui.absenceAlertExpanded = !ui.absenceAlertExpanded;
+      renderDailyTab();
+    }
+  });
+
+  document.getElementById('dailySocietyPills').addEventListener('click', function (e) {
+    const pill = e.target.closest('.pill-btn');
+    if (!pill) return;
+    ui.dailySociety = pill.dataset.soc;
+    renderDailyTab();
+  });
+
+  document.getElementById('btnToggleGpsNearby').addEventListener('click', toggleGpsNearby);
+
+  document.getElementById('dailySearchInput').addEventListener('input', function (e) {
+    ui.dailySearch = e.target.value;
+    renderDailyTab();
+  });
+
+  document.getElementById('btnMarkAllDelivered').addEventListener('click', function () {
+    const dateStr = ui.dailyDate;
+    const shift = ui.dailyShift;
+    let count = 0;
+
+    getOrderedCustomers().forEach(function (cust) {
+      if (ui.dailySociety !== 'ALL' && (cust.address || '').trim() !== ui.dailySociety) return;
+      const pause = getActivePause(cust, dateStr);
+      const overrideKey = `${dateStr}_${cust.id}`;
+      const existing = getShiftEntry(dateStr, cust.id, shift);
+      if (pause && !ui.pauseOverrides[overrideKey]) return;
+      if (existing) return;
+
+      const def = getDefaultShiftQuantities(cust, shift);
+      if (def.cow > 0 || def.buffalo > 0) {
+        if (!state.entries[dateStr]) state.entries[dateStr] = {};
+        if (!state.entries[dateStr][cust.id]) state.entries[dateStr][cust.id] = {};
+        state.entries[dateStr][cust.id][shift] = { status: 'delivered', cow: def.cow, buffalo: def.buffalo };
+        count++;
+      }
+    });
+
+    if (count > 0) {
+      saveState();
+      renderDailyTab();
+      showToast(`${count} ગ્રાહકોને દૂધ આપ્યાની એન્ટ્રી થઈ ✓`);
+    } else {
+      showToast('બધા બાકી ગ્રાહકોની એન્ટ્રી પહેલેથી થઈ ગઈ છે');
+    }
+  });
+
+  document.getElementById('dailyCustomerList').addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    if (action === 'open-add-first') {
+      openCustomerModal(null);
+      return;
+    }
+    const custId = btn.dataset.id;
+    const cust = state.customers.find(function (c) { return c.id === custId; });
+    if (!cust) return;
+
+    const dateStr = ui.dailyDate;
+    const shift = ui.dailyShift;
+
+    if (action === 'override-pause') {
+      ui.pauseOverrides[`${dateStr}_${cust.id}`] = true;
+      renderDailyTab();
+    } else if (action === 'open-pause') {
+      openPauseModal(cust);
+    } else if (action === 'adj-qty') {
+      const milk = btn.dataset.milk;
+      const delta = Number(btn.dataset.delta);
+      const eff = getEffectiveShiftQuantities(cust, dateStr, shift);
+      let cow = eff.cow;
+      let buf = eff.buffalo;
+      if (milk === 'cow') cow = Math.max(0, Math.round((cow + delta) * 100) / 100);
+      if (milk === 'buffalo') buf = Math.max(0, Math.round((buf + delta) * 100) / 100);
+      const nextStatus = eff.status === 'pending' ? 'delivered' : eff.status;
+      setShiftEntry(dateStr, cust.id, shift, { status: nextStatus, cow: cow, buffalo: buf });
+      renderDailyTab();
+    } else if (action === 'mark-delivered') {
+      const eff = getEffectiveShiftQuantities(cust, dateStr, shift);
+      let cow = eff.cow;
+      let buf = eff.buffalo;
+      if (cow === 0 && buf === 0) {
+        const def = getDefaultShiftQuantities(cust, shift);
+        cow = def.cow;
+        buf = def.buffalo;
+      }
+      setShiftEntry(dateStr, cust.id, shift, { status: 'delivered', cow: cow, buffalo: buf });
+      renderDailyTab();
+    } else if (action === 'mark-absent') {
+      setShiftEntry(dateStr, cust.id, shift, { status: 'absent', cow: 0, buffalo: 0 });
+      renderDailyTab();
+    }
+  });
+
+  // TAB 2: Customers Events
+  document.getElementById('btnOpenAddCustomer').addEventListener('click', function () { openCustomerModal(null); });
+  document.getElementById('custSearchInput').addEventListener('input', function (e) { ui.custSearch = e.target.value; renderCustomersTab(); });
+  document.getElementById('custSocietyPills').addEventListener('click', function (e) {
+    const pill = e.target.closest('.pill-btn');
+    if (!pill) return;
+    ui.custSociety = pill.dataset.soc;
+    renderCustomersTab();
+  });
+  document.getElementById('custMilkType').addEventListener('change', updateMilkTypeFormVisibility);
+
+  document.getElementById('formCustomer').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const editId = document.getElementById('custEditId').value;
+    const name = document.getElementById('custName').value.trim();
+    if (!name) return;
+
+    const phone = normalizeGujaratiDigits(document.getElementById('custPhone').value).replace(/\D/g, '');
+    const address = document.getElementById('custAddress').value.trim();
+    const milkType = document.getElementById('custMilkType').value;
+    const morningCow = Number(document.getElementById('custMorningCow').value) || 0;
+    const eveningCow = Number(document.getElementById('custEveningCow').value) || 0;
+    const morningBuffalo = Number(document.getElementById('custMorningBuf').value) || 0;
+    const eveningBuffalo = Number(document.getElementById('custEveningBuf').value) || 0;
+    const customCowRaw = document.getElementById('custCustomCowRate').value;
+    const customBufRaw = document.getElementById('custCustomBufRate').value;
+
+    if (editId) {
+      const cust = state.customers.find(function (c) { return c.id === editId; });
+      if (cust) {
+        cust.name = name;
+        cust.phone = phone;
+        cust.address = address;
+        cust.milkType = milkType;
+        cust.morningCow = morningCow;
+        cust.eveningCow = eveningCow;
+        cust.morningBuffalo = morningBuffalo;
+        cust.eveningBuffalo = eveningBuffalo;
+        cust.customCowRate = customCowRaw ? Number(customCowRaw) : '';
+        cust.customBuffaloRate = customBufRaw ? Number(customBufRaw) : '';
+      }
+      showToast('ગ્રાહકની વિગત અપડેટ થઈ ✓');
+    } else {
+      const newCust = {
+        id: 'cust_' + Date.now(),
+        order: state.customers.length,
+        name: name,
+        phone: phone,
+        address: address,
+        milkType: milkType,
+        morningCow: morningCow,
+        eveningCow: eveningCow,
+        morningBuffalo: morningBuffalo,
+        eveningBuffalo: eveningBuffalo,
+        customCowRate: customCowRaw ? Number(customCowRaw) : '',
+        customBuffaloRate: customBufRaw ? Number(customBufRaw) : '',
+        pauses: [],
+        gpsLat: null,
+        gpsLng: null
+      };
+      state.customers.push(newCust);
+      if (!ui.calCustomerId) ui.calCustomerId = newCust.id;
+      showToast('નવો ગ્રાહક ઉમેરાયો ✓');
+    }
+
+    saveState();
+    closeModal('modalCustomer');
+    renderActiveTab();
+  });
+
+  document.getElementById('manageCustomerList').addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const custId = btn.dataset.id;
+    const ordered = getOrderedCustomers();
+    const idx = ordered.findIndex(function (c) { return c.id === custId; });
+    if (idx === -1) return;
+    const cust = ordered[idx];
+
+    if (action === 'move-up' && idx > 0) {
+      const prev = ordered[idx - 1];
+      const tmp = cust.order;
+      cust.order = prev.order;
+      prev.order = tmp;
+      saveState();
+      renderCustomersTab();
+    } else if (action === 'move-down' && idx < ordered.length - 1) {
+      const next = ordered[idx + 1];
+      const tmp = cust.order;
+      cust.order = next.order;
+      next.order = tmp;
+      saveState();
+      renderCustomersTab();
+    } else if (action === 'save-gps') {
+      if (!navigator.geolocation) {
+        showToast('તમારા ફોનમાં GPS સપોર્ટ નથી', 'error');
+        return;
+      }
+      btn.textContent = '⏳ સેવ થાય છે...';
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          cust.gpsLat = pos.coords.latitude;
+          cust.gpsLng = pos.coords.longitude;
+          saveState();
+          renderCustomersTab();
+          showToast(`${cust.name} ના ઘરનું GPS લોકેશન સેવ થઈ ગયું ✓`);
+        },
+        function () {
+          renderCustomersTab();
+          showToast('ફોનનું Location (GPS) ચાલુ કરો', 'error');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    } else if (action === 'open-pause') {
+      openPauseModal(cust);
+    } else if (action === 'edit-cust') {
+      openCustomerModal(cust);
+    } else if (action === 'delete-cust') {
+      openConfirm(
+        'ગ્રાહક ડિલીટ કરવો છે?',
+        `શું તમે "${cust.name}" ને લિસ્ટમાંથી કાયમ માટે કાઢવા માંગો છો?`,
+        function () {
+          state.customers = state.customers.filter(function (c) { return c.id !== custId; });
+          saveState();
+          renderCustomersTab();
+          showToast('ગ્રાહક કાઢી નાખવામાં આવ્યા');
+        }
+      );
+    }
+  });
+
+  // Pause Modal Events
+  document.getElementById('btnSavePause').addEventListener('click', function () {
+    const custId = document.getElementById('pauseCustId').value;
+    const start = document.getElementById('pauseStartDate').value;
+    const end = document.getElementById('pauseEndDate').value;
+    if (!start || !end || end < start) {
+      showToast('સાચી શરૂ અને પૂરી તારીખ પસંદ કરો', 'error');
+      return;
+    }
+    const cust = state.customers.find(function (c) { return c.id === custId; });
+    if (!cust) return;
+    if (!Array.isArray(cust.pauses)) cust.pauses = [];
+    cust.pauses.push({ start: start, end: end });
+    saveState();
+    renderPauseActiveList(cust);
+    renderActiveTab();
+    showToast('રજા સેટ થઈ ગઈ ✓');
+  });
+
+  document.getElementById('pauseActiveList').addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-del-pause]');
+    if (!btn) return;
+    const custId = document.getElementById('pauseCustId').value;
+    const cust = state.customers.find(function (c) { return c.id === custId; });
+    if (!cust) return;
+    cust.pauses.splice(Number(btn.dataset.delPause), 1);
+    saveState();
+    renderPauseActiveList(cust);
+    renderActiveTab();
+    showToast('રજા રદ કરવામાં આવી');
+  });
+
+  // TAB 3: Calendar Events
+  document.getElementById('calCustomerSelect').addEventListener('change', function (e) {
+    ui.calCustomerId = e.target.value;
+    renderCalendarTab();
+  });
+  document.getElementById('btnCalPrevMonth').addEventListener('click', function () { ui.calMonth = shiftMonthKey(ui.calMonth, -1); renderCalendarTab(); });
+  document.getElementById('btnCalNextMonth').addEventListener('click', function () { ui.calMonth = shiftMonthKey(ui.calMonth, 1); renderCalendarTab(); });
+
+  document.getElementById('calendarGrid').addEventListener('click', function (e) {
+    const cell = e.target.closest('.cal-day[data-cal-date]');
+    if (!cell) return;
+    const cust = state.customers.find(function (c) { return c.id === ui.calCustomerId; });
+    if (!cust) return;
+    openDayEditModal(cust, cell.dataset.calDate);
+  });
+
+  document.getElementById('btnSaveDayEdit').addEventListener('click', function () {
+    const custId = document.getElementById('dayEditCustId').value;
+    const dateStr = document.getElementById('dayEditDate').value;
+    const mStatus = document.getElementById('dayEditMornStatus').value;
+    const eStatus = document.getElementById('dayEditEveStatus').value;
+
+    if (mStatus === 'none') {
+      setShiftEntry(dateStr, custId, 'morning', null);
+    } else {
+      setShiftEntry(dateStr, custId, 'morning', {
+        status: mStatus,
+        cow: mStatus === 'delivered' ? (Number(document.getElementById('dayEditMornCow').value) || 0) : 0,
+        buffalo: mStatus === 'delivered' ? (Number(document.getElementById('dayEditMornBuf').value) || 0) : 0
+      });
+    }
+
+    if (eStatus === 'none') {
+      setShiftEntry(dateStr, custId, 'evening', null);
+    } else {
+      setShiftEntry(dateStr, custId, 'evening', {
+        status: eStatus,
+        cow: eStatus === 'delivered' ? (Number(document.getElementById('dayEditEveCow').value) || 0) : 0,
+        buffalo: eStatus === 'delivered' ? (Number(document.getElementById('dayEditEveBuf').value) || 0) : 0
+      });
+    }
+
+    closeModal('modalDayEdit');
+    renderCalendarTab();
+    showToast('તારીખનો હિસાબ સેવ થઈ ગયો ✓');
+  });
+
+  // TAB 4: Bills & Cash Events
+  document.getElementById('btnBillPrevMonth').addEventListener('click', function () { ui.billMonth = shiftMonthKey(ui.billMonth, -1); renderBillsTab(); });
+  document.getElementById('btnBillNextMonth').addEventListener('click', function () { ui.billMonth = shiftMonthKey(ui.billMonth, 1); renderBillsTab(); });
+
+  document.getElementById('billFilterPills').addEventListener('click', function (e) {
+    const pill = e.target.closest('.pill-btn');
+    if (!pill) return;
+    ui.billFilter = pill.dataset.billFilter;
+    renderBillsTab();
+  });
+
+  document.getElementById('billCustomerList').addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const cust = state.customers.find(function (c) { return c.id === btn.dataset.id; });
+    if (!cust) return;
+
+    if (action === 'open-payment') {
+      openPaymentModal(cust);
+    } else if (action === 'send-whatsapp') {
+      sendWhatsAppBill(cust);
+    } else if (action === 'open-receipt') {
+      generateDigitalReceiptPng(cust, ui.billMonth);
+    }
+  });
+
+  document.getElementById('btnSavePayment').addEventListener('click', function () {
+    const custId = document.getElementById('payCustId').value;
+    const amount = Math.round(Number(document.getElementById('payAmount').value) || 0);
+    const date = document.getElementById('payDate').value || getTodayStr();
+    const note = document.getElementById('payNote').value.trim();
+
+    if (amount <= 0) {
+      showToast('સાચી રોકડ રકમ નાખો', 'error');
+      return;
+    }
+
+    state.payments.push({
+      id: 'pay_' + Date.now(),
+      customerId: custId,
+      month: ui.billMonth,
+      date: date,
+      amount: amount,
+      note: note
+    });
+    saveState();
+
+    const cust = state.customers.find(function (c) { return c.id === custId; });
+    if (cust) renderPaymentHistoryList(cust);
+    document.getElementById('payAmount').value = '';
+    document.getElementById('payNote').value = '';
+    renderBillsTab();
+    showToast(`${formatMoney(amount)} રોકડ જમા થઈ ગયા ✓`);
+  });
+
+  document.getElementById('paymentHistoryList').addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-del-pay]');
+    if (!btn) return;
+    const payId = btn.dataset.delPay;
+    state.payments = state.payments.filter(function (p) { return p.id !== payId; });
+    saveState();
+    const cust = state.customers.find(function (c) { return c.id === document.getElementById('payCustId').value; });
+    if (cust) renderPaymentHistoryList(cust);
+    renderBillsTab();
+    showToast('જમા એન્ટ્રી કાઢી નાખવામાં આવી');
+  });
+
+  // Digital Receipt Image Download / Share
+  document.getElementById('btnDownloadReceiptImg').addEventListener('click', function () {
+    if (!ui.currentReceiptDataUrl) return;
+    const a = document.createElement('a');
+    a.href = ui.currentReceiptDataUrl;
+    a.download = ui.currentReceiptFilename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast('રસીદ ફોટો ડાઉનલોડ થઈ ગયો ✓');
+  });
+
+  document.getElementById('btnShareReceiptImg').addEventListener('click', async function () {
+    if (!ui.currentReceiptDataUrl) return;
+    try {
+      const res = await fetch(ui.currentReceiptDataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], ui.currentReceiptFilename, { type: 'image/png' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'દૂધ બિલ રસીદ'
+        });
+        return;
+      }
+    } catch (e) {}
+    const a = document.createElement('a');
+    a.href = ui.currentReceiptDataUrl;
+    a.download = ui.currentReceiptFilename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast('ફોટો ડાઉનલોડ થયો — હવે WhatsApp પર મોકલી શકો છો ✓');
+  });
+
+  // TAB 5: Reports Events
+  document.getElementById('btnRepSubDaily').addEventListener('click', function () { ui.repSubTab = 'daily'; renderReportsTab(); });
+  document.getElementById('btnRepSubMonthly').addEventListener('click', function () { ui.repSubTab = 'monthly'; renderReportsTab(); });
+  document.getElementById('btnRepPrevDay').addEventListener('click', function () { ui.repDate = addDays(ui.repDate, -1); renderDailyReportView(); });
+  document.getElementById('btnRepNextDay').addEventListener('click', function () { ui.repDate = addDays(ui.repDate, 1); renderDailyReportView(); });
+  document.getElementById('btnRepToday').addEventListener('click', function () { ui.repDate = getTodayStr(); renderDailyReportView(); });
+  document.getElementById('repDateInput').addEventListener('change', function (e) { if (e.target.value) { ui.repDate = e.target.value; renderDailyReportView(); } });
+  document.getElementById('btnRepPrevMonth').addEventListener('click', function () { ui.repMonth = shiftMonthKey(ui.repMonth, -1); renderMonthlyReportView(); });
+  document.getElementById('btnRepNextMonth').addEventListener('click', function () { ui.repMonth = shiftMonthKey(ui.repMonth, 1); renderMonthlyReportView(); });
+
+  // Settings & PIN Lock Events
+  document.getElementById('btnSaveSettings').addEventListener('click', function () {
+    state.settings.dairyName = document.getElementById('setDairyName').value.trim() || 'દૂધ હિસાબ';
+    state.settings.cowRate = Math.max(1, Number(document.getElementById('setCowRate').value) || 60);
+    state.settings.buffaloRate = Math.max(1, Number(document.getElementById('setBuffaloRate').value) || 75);
+    if (activeVendor) {
+      activeVendor.dairyName = state.settings.dairyName;
+      setActiveVendor(activeVendor);
+    }
+    saveState();
+    closeModal('modalSettings');
+    renderActiveTab();
+    showToast('સેટિંગ્સ સેવ થઈ ગયા ✓');
+  });
+
+  document.getElementById('btnTogglePinLock').addEventListener('click', function () {
+    state.settings.pinEnabled = !Boolean(state.settings.pinEnabled);
+    saveState();
+    openSettingsModal();
+    renderHeader();
+    showToast(state.settings.pinEnabled ? 'સ્ક્રીન PIN લોક ચાલુ થઈ ગયો 🔒' : 'સ્ક્રીન PIN લોક બંધ કરવામાં આવ્યો');
+  });
+
+  document.getElementById('btnSyncNow').addEventListener('click', function () { pushToGoogleSheets(false); });
+  document.getElementById('btnRestoreFromSheet').addEventListener('click', function () {
+    openConfirm(
+      'ક્લાઉડમાંથી ડેટા પાછો લાવવો છે?',
+      'આનાથી અત્યારનો લોકલ ડેટા બદલાઈને તમારા મોબાઈલ નંબરનો ક્લાઉડ ડેટા આવી જશે.',
+      restoreFromGoogleSheets
+    );
+  });
+
+  document.getElementById('btnVendorLogout').addEventListener('click', function () {
+    openConfirm(
+      'ખાતું બદલવું / લોગઆઉટ કરવું છે?',
+      'તમારો ડેટા સુરક્ષિત રહેશે. લોગઆઉટ કર્યા પછી તમે બીજા મોબાઈલ નંબરથી લોગિન કરી શકશો.',
+      function () {
+        closeModal('modalSettings');
+        setActiveVendor(null);
+        activeVendor = null;
+        showVendorAuthScreen();
+      }
+    );
+  });
+
+  // PIN Keypad Events
+  document.querySelectorAll('[data-pin-key]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      handlePinKey(btn.dataset.pinKey);
+    });
+  });
+
+  document.getElementById('btnForgotPinReset').addEventListener('click', function () {
+    openConfirm(
+      'PIN લોક બંધ કરવો છે?',
+      'શું તમે સ્ક્રીન PIN લોક બંધ કરીને એપ ખોલવા માંગો છો? તમારો દૂધનો હિસાબ સુરક્ષિત રહેશે.',
+      function () {
+        state.settings.pinEnabled = false;
+        saveState();
+        document.getElementById('pinLockOverlay').classList.remove('open');
+        renderHeader();
+        showToast('સ્ક્રીન PIN લોક બંધ કરવામાં આવ્યો ✓');
+      }
+    );
+  });
+
+  // Local JSON Backup & Reset
+  document.getElementById('btnExportJson').addEventListener('click', function () {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `doodh_hisab_backup_${getTodayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('બેકઅપ ફાઈલ ડાઉનલોડ થઈ ગઈ ✓');
+  });
+
+  document.getElementById('btnImportJsonTrigger').addEventListener('click', function () {
+    document.getElementById('importJsonFile').click();
+  });
+
+  document.getElementById('importJsonFile').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        state = normalizeState(parsed, activeVendor ? activeVendor.dairyName : 'દૂધ હિસાબ');
+        saveState();
+        ui.calCustomerId = state.customers[0] ? state.customers[0].id : '';
+        closeModal('modalSettings');
+        renderActiveTab();
+        showToast('બેકઅપ રિસ્ટોર થઈ ગયો ✓');
+      } catch (err) {
+        showToast('ખોટી બેકઅપ ફાઈલ છે', 'error');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('btnResetData').addEventListener('click', function () {
+    openConfirm(
+      'આ ખાતાનો બધો ડેટા સાફ કરવો છે?',
+      'તમારા ખાતાના બધા ગ્રાહકો, રોજની એન્ટ્રી અને બિલનો હિસાબ સાફ થઈ જશે અને નવી શરૂઆત થશે.',
+      function () {
+        state = {
+          settings: state.settings,
+          customers: [],
+          entries: {},
+          payments: [],
+          canStock: {},
+          sentBills: {}
+        };
+        saveState();
+        ui.calCustomerId = '';
+        closeModal('modalSettings');
+        renderActiveTab();
+        showToast('બધો ડેટા સાફ થઈ ગયો ✓');
+      }
+    );
+  });
+
+  // Online Auto-Sync Listener
+  window.addEventListener('online', function () {
+    if (pendingSync && activeVendor) {
+      pushToGoogleSheets(true);
+    } else {
+      updateSyncPill('synced');
+    }
+  });
+
+  window.addEventListener('offline', function () {
+    updateSyncPill('offline');
+  });
+
+  /* =====================================================================
+     INITIAL BOOT
+     ===================================================================== */
+  initTheme();
+  if (!activeVendor) {
+    showVendorAuthScreen();
+  } else {
+    renderActiveTab();
+    if (getActiveLockPin()) {
+      showPinLockScreen();
+    }
+  }
+})();
+</script>
+</body>
+</html>
